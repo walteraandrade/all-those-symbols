@@ -48,7 +48,7 @@ Pessoalmente, acredito que sofrer é uma parte inegociável da experiência. Est
 
 Um exemplo simples deixa isso mais claro: durante séculos, os europeus observaram apenas cisnes brancos. Disso, concluíram que todos os cisnes eram brancos. Ora, se todos os cisnes são brancos, os cisnes que observamos devem ser brancos. E eram, até que os europeus chegaram à Austrália e encontraram cisnes negros.
 
-![Widget interativo: observar cisnes brancos um a um nunca prova que todos os cisnes são brancos, o argumento continua inválido; um cisne negro da Austrália o refuta, e esse argumento é válido.](#black-swan)
+![Widget interativo: o teste 2-4-6 de Wason. Uma regra escondida para trios de números que 2, 4, 6 obedece; você testa trios, diz a regra e vê quantos dos seus testes podiam ter provado que a sua ideia estava errada.](#two-four-six)
 
 As observações eram reais, mas a conclusão não era necessariamente verdadeira. Nenhuma quantidade de cisnes brancos pode provar que todos os cisnes são brancos, mas basta um único cisne negro para provar que não são. Hume viu o problema no século XVIII, e Popper construiu sua filosofia da ciência em torno dessa assimetria: a ciência não prova teorias, ela fica com as que ainda não foram refutadas.
 

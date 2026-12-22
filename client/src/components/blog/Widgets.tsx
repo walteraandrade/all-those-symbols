@@ -1,11 +1,11 @@
 import { MotionConfig } from "framer-motion";
 import { AiBugLadder } from "./AiBugLadder";
-import { BlackSwanWidget } from "./BlackSwanWidget";
 import { CertaintyMethod } from "./CertaintyMethod";
 import { ContextWindowWidget } from "./ContextWindowWidget";
 import { IfThenSlider } from "./IfThenSlider";
 import { LogicCircuitWidget } from "./LogicCircuitWidget";
 import { StateMachineWidget } from "./StateMachineWidget";
+import { TwoFourSixWidget } from "./TwoFourSixWidget";
 
 const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = {
   "#if-then": IfThenSlider,
@@ -14,7 +14,7 @@ const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = 
   "#certainty-method": CertaintyMethod,
   "#context-window": ContextWindowWidget,
   "#ai-bug-ladder": AiBugLadder,
-  "#black-swan": BlackSwanWidget,
+  "#two-four-six": TwoFourSixWidget,
 };
 
 export default function Widget({ src, label }: { src: string; label?: string }) {
