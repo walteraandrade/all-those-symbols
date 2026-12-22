@@ -1,19 +1,19 @@
 import { MotionConfig } from "framer-motion";
-import { AiBugLadder } from "./AiBugLadder";
-import { CertaintyMethod } from "./CertaintyMethod";
-import { ContextWindowWidget } from "./ContextWindowWidget";
+import { CartFlowWidget } from "./CartFlowWidget";
+import { EuclidProof } from "./EuclidProof";
 import { ShannonBench } from "./ShannonBench";
-import { StateMachineWidget } from "./StateMachineWidget";
+import { RaceWidget } from "./RaceWidget";
+import { TokenBudgetWidget } from "./TokenBudgetWidget";
 import { TwoFourSixWidget } from "./TwoFourSixWidget";
 import { ValidityWidget } from "./ValidityWidget";
 
 const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = {
   "#validity": ValidityWidget,
-  "#state-machine": StateMachineWidget,
+  "#request-race": RaceWidget,
   "#shannon": ShannonBench,
-  "#certainty-method": CertaintyMethod,
-  "#context-window": ContextWindowWidget,
-  "#ai-bug-ladder": AiBugLadder,
+  "#euclid": EuclidProof,
+  "#token-budget": TokenBudgetWidget,
+  "#cart-flow": CartFlowWidget,
   "#two-four-six": TwoFourSixWidget,
 };
 

@@ -613,6 +613,8 @@
   @keyframes escGemIn { from { transform: translateY(14px); opacity: 0; } }
   .esc-projcard.on, .esc-dossier.on { animation: escFlash 900ms steps(3, end) 2; }
   @keyframes escFlash { 50% { border-color: var(--dark); } }
+  .esc-march { animation: escMarch 600ms steps(4, end) infinite; }
+  @keyframes escMarch { to { stroke-dashoffset: -20; } }
 }
 
 @media (max-width: 1023px) {
@@ -625,6 +627,7 @@
     border-width: 2px 0 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 80px;
   }
+  .esc-tlbar .esc-tree { max-height: 124px; }
   .esc:has(.esc-tlbar.visible) .esc-totop { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
 }
 @media (max-width: 860px) {

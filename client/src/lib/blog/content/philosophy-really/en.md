@@ -16,7 +16,7 @@ It was the first month in the new job. The pay, at the time, was insane for some
 
 I loved every second of my job, until the second day, when they asked me to build a very simple state machine to handle the request life cycle in a React app. Add a loading state, a "there is data" state, handle the error. I panicked. I did not know what to do. Their code was written with classes to this day? Are they monkeys? I asked myself, trying to project the monkey in the mirror onto someone else. Anyone. Three weeks is what it took me to write my first PR.
 
-![Interactive widget: three loose switches let a screen show loading, data and an error all at once; a state machine allows one state at a time, changing only along its arrows.](#state-machine)
+![Interactive widget: two photo screens get the same taps and the same replies from a fake network; replies arrive out of order and the Wi-Fi drops. The one built on three booleans shows the wrong album and an error over photos; the state machine ignores the stale reply and stays coherent.](#request-race)
 
 At the beginning of the fourth week, the company CEO called me to give me my feedback. I did not know what to expect. Up to that point, he had shown some distance and some impatience, but never cruelty, so I felt it would be alright. The first thing he said to me, in a calm and almost serene tone, was:
 
@@ -64,7 +64,7 @@ The answer I usually give is much simpler. I have found over the years that tryi
 
 Which is a known myth, but the symbology is strong: Math and Philosophy tied to the cradle in western thought. I tend to add that the mathematical way of thinking is something philosophers have always treasured, because it brings certainty. We can wonder about "freedom" as much as we want, and the word "freedom" itself will have very different shades whether you are on a hot sunny day in Belo Horizonte, in a cold café in New York or in a remote part of northern Ukraine at this very moment. But in all of these places, the mathematical truths hold.
 
-![Comparison titled "Method: the search for certainty": geometry goes from definitions to theorems to proofs; philosophy goes from premises to arguments to validity.](#certainty-method)
+![Interactive widget: Euclid's Elements I.1 step by step, building an equilateral triangle on a segment with two circles. Each step cites the postulate or definition that licenses it, one step hides Euclid's famous gap, and tampering with a step turns every step that rests on it red.](#euclid)
 
 In order to bring this kind of determinism to language, philosophers opened the portal that brought Computer Science into the game. And by watching, reading and feeling their striving for this kind of rigor in natural language, I, by the same drive that moved all these people, heard the call of Software Engineering. When I first started, programming was as simple as the exercises in the formal logic classes. It was what I loved about it. The pure structure of syntax, not dirtied by the impurities of the real world, is really something to behold, and people make real art with it.
 

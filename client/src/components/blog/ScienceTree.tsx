@@ -8,7 +8,15 @@ const HIGHLIGHT = "century-name";
 const LEAVING_HIGHLIGHT = "century-name-leaving";
 const HIGHLIGHT_FADE_MS = 450;
 
-const CENTURIES = [-4, -3, -2, -1, ...Array.from({ length: 21 }, (_, i) => i + 1)];
+// each stop grows a branch on the tree of what philosophy gave birth to
+const BRANCHES: { y: number; side: -1 | 0 | 1; en: string[]; pt: string[] }[] = [
+  { y: 104, side: -1, en: ["physics", "biology", "logic"], pt: ["física", "biologia", "lógica"] },
+  { y: 88, side: 1, en: ["science"], pt: ["ciência"] },
+  { y: 72, side: -1, en: ["calculus"], pt: ["cálculo"] },
+  { y: 56, side: 1, en: ["formal logic"], pt: ["lógica formal"] },
+  { y: 42, side: -1, en: ["logic as algebra"], pt: ["álgebra da lógica"] },
+  { y: 30, side: 0, en: ["computing"], pt: ["computação"] },
+];
 
 const STOPS = [
   {
@@ -98,8 +106,8 @@ const STOPS = [
 ];
 
 const COPY = {
-  en: { end: "So, yes, Computer Science", oldest: "4 BC", now: "now" },
-  pt: { end: "Então, sim, a Ciência da Computação", oldest: "IV a.C.", now: "hoje" },
+  en: { end: "So, yes, Computer Science", root: "philosophy" },
+  pt: { end: "Então, sim, a Ciência da Computação", root: "filosofia" },
 };
 
 const fadeColor = (root: Element, property: string, from: string, to: string) =>
@@ -124,7 +132,7 @@ const findPhrase = (root: Element, phrase: string) => {
   return null;
 };
 
-export function CenturyTimeline({ content }: { content: string }) {
+export function ScienceTree({ content }: { content: string }) {
   const { lang } = useLanguage();
   const [view, setView] = useState({ index: 0, visible: false });
   const ranges = useRef<(Range | null)[]>([]);
@@ -138,7 +146,7 @@ export function CenturyTimeline({ content }: { content: string }) {
     if (import.meta.env.DEV) {
       [COPY[lang].end, ...STOPS.map((stop) => stop[lang].phrase)]
         .filter((phrase) => !findPhrase(root, phrase))
-        .forEach((phrase) => console.warn(`CenturyTimeline: phrase not found in post: "${phrase}"`));
+        .forEach((phrase) => console.warn(`ScienceTree: phrase not found in post: "${phrase}"`));
     }
 
     if (!end) return;
@@ -195,8 +203,6 @@ export function CenturyTimeline({ content }: { content: string }) {
 
   const stop = STOPS[view.index];
   const { label, brief } = stop[lang];
-  const isLit = (century: number) => century >= stop.from && century <= stop.to;
-  const isMajor = (century: number) => century === -4 || century === 1 || century % 5 === 0 || century === 21;
 
   return (
     <aside
@@ -211,24 +217,36 @@ export function CenturyTimeline({ content }: { content: string }) {
       <strong className="block font-['League_Spartan',sans-serif] text-base leading-tight font-bold text-[var(--bone)]">
         {label}
       </strong>
-      <span aria-hidden="true" className="mt-2 grid h-2.5 grid-cols-[repeat(25,1fr)] items-end gap-px">
-        {CENTURIES.map((century) => (
-          <span
-            key={century}
-            className={cn(
-              isLit(century)
-                ? "h-2.5 bg-[var(--accent)]"
-                : isMajor(century)
-                  ? "h-[7px] bg-[var(--mid)]"
-                  : "h-[5px] bg-[var(--dark)]",
-            )}
-          />
-        ))}
-      </span>
-      <span aria-hidden="true" className="mt-0.5 flex justify-between text-[0.75rem] text-[var(--mid)]">
-        <span>{COPY[lang].oldest}</span>
-        <span>{COPY[lang].now}</span>
-      </span>
+      <svg viewBox="0 0 240 132" aria-hidden="true" className="esc-tree mt-1 block w-full" shapeRendering="crispEdges">
+        <rect x={118} y={26} width={4} height={94} fill="var(--mid)" />
+        <rect x={96} y={118} width={48} height={4} fill="var(--mid)" />
+        <text x={120} y={131} textAnchor="middle" fontSize={9} fontFamily="var(--mono)" fill="var(--soft)">{COPY[lang].root}</text>
+        {BRANCHES.map((br, i) => {
+          if (i > view.index) return null;
+          const now = i === view.index;
+          const c = now ? "var(--accent)" : "var(--line)";
+          const t = now ? "var(--accent-hi)" : "var(--soft)";
+          if (br.side === 0) {
+            return (
+              <g key={i}>
+                <rect x={110} y={br.y - 8} width={20} height={4} fill={c} />
+                <rect x={114} y={br.y - 12} width={12} height={4} fill={c} />
+                <text x={120} y={br.y - 16} textAnchor="middle" fontSize={10} fontFamily="var(--mono)" fill={t}>{br[lang][0]}</text>
+              </g>
+            );
+          }
+          const x0 = br.side < 0 ? 90 : 122;
+          return (
+            <g key={i}>
+              <rect x={x0} y={br.y} width={28} height={3} fill={c} />
+              <rect x={br.side < 0 ? x0 : x0 + 25} y={br.y - 6} width={3} height={6} fill={c} />
+              {br[lang].map((leaf, k) => (
+                <text key={leaf} x={br.side < 0 ? 86 : 154} y={br.y + 3 - (br[lang].length - 1 - k) * 10} textAnchor={br.side < 0 ? "end" : "start"} fontSize={8} fontFamily="var(--mono)" fill={t}>{leaf}</text>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
       <p className="mt-1.5 text-xs leading-snug text-[var(--bone)]">{brief}</p>
     </aside>
   );

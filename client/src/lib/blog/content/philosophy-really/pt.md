@@ -12,7 +12,7 @@ Era o primeiro mês no emprego novo. O salário, na época, era insano para quem
 
 Amei cada segundo do meu trabalho até o segundo dia, quando me pediram para construir uma máquina de estados bem simples para lidar com o ciclo de vida de requisições em um app React. Adicionar um estado de carregamento (*loading*), um estado de "há dados" e tratar o erro. Entrei em pânico. Eu não sabia o que fazer. O código deles ainda era escrito com classes até hoje? Eles são macacos? Perguntei a mim mesmo, tentando projetar o macaco do espelho em outra pessoa. Qualquer pessoa. Três semanas foi o tempo que levei para escrever meu primeiro PR.
 
-![Controle interativo: três interruptores soltos deixam uma tela mostrar carregando, dados e erro ao mesmo tempo; uma máquina de estados permite um estado por vez, que só muda seguindo suas setas.](#state-machine)
+![Widget interativo: duas telas de fotos recebem os mesmos toques e as mesmas respostas de uma rede falsa; as respostas chegam fora de ordem e o Wi-Fi cai. A feita com três booleanos mostra o álbum errado e um erro por cima das fotos; a máquina de estados ignora a resposta velha e continua coerente.](#request-race)
 
 No início da quarta semana, o CEO da empresa me chamou para dar meu feedback. Eu não sabia o que esperar. Até aquele momento, ele havia demonstrado certa distância e alguma impaciência, mas nunca crueldade, então achei que ficaria tudo bem. A primeira coisa que ele me disse, em um tom calmo e quase sereno, foi:
 
@@ -60,7 +60,7 @@ A resposta que costumo dar é muito mais simples. Descobri ao longo dos anos que
 
 O que é um mito conhecido, mas de forte simbologia: Matemática e Filosofia unidas desde o berço no pensamento ocidental. Costumo acrescentar que a maneira matemática de pensar é algo que os filósofos sempre valorizaram, porque traz certeza. Podemos refletir sobre a "liberdade" o quanto quisermos, e a própria palavra "liberdade" terá nuances muito diferentes se você estiver em um dia quente e ensolarado em Belo Horizonte, em um café frio em Nova York ou em uma área remota no norte da Ucrânia neste exato momento. Mas, em todos esses lugares, as verdades matemáticas se mantêm.
 
-![Comparação intitulada "Método: a busca pela certeza": a geometria vai de definições a teoremas e provas; a filosofia vai de premissas a argumentos e validade.](#certainty-method)
+![Widget interativo: os Elementos de Euclides, I.1, passo a passo, construindo um triângulo equilátero sobre um segmento com dois círculos. Cada passo cita o postulado ou a definição que o autoriza, um passo esconde a famosa lacuna de Euclides, e adulterar um passo deixa vermelho tudo o que depende dele.](#euclid)
 
 Para trazer esse tipo de determinismo para a linguagem, os filósofos abriram o portal que colocou a Ciência da Computação no jogo. E ao observar, ler e sentir a busca deles por esse tipo de rigor na linguagem natural, eu, movido pelo mesmo impulso que moveu todas essas pessoas, ouvi o chamado da Engenharia de Software. Quando comecei, programar era tão simples quanto os exercícios das aulas de lógica formal. Era o que eu amava naquilo. A pura estrutura da sintaxe, não maculada pelas impurezas do mundo real, é realmente algo de se admirar, e as pessoas fazem verdadeira arte com isso.
 

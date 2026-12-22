@@ -5,7 +5,7 @@ import { slugify } from "@/lib/utils";
 import { CHROME } from "@/lib/blog/chrome";
 import type { PostLang } from "@/lib/blog/types";
 
-const widgetSrcs = new Set(["#validity", "#state-machine", "#shannon", "#certainty-method", "#context-window", "#ai-bug-ladder", "#two-four-six"]);
+const widgetSrcs = new Set(["#validity", "#request-race", "#shannon", "#euclid", "#token-budget", "#cart-flow", "#two-four-six"]);
 const Widget = lazy(() => import("./Widgets"));
 
 const sizeFromSrc = (src?: string) => {

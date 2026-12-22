@@ -9,7 +9,7 @@ import { PostLanguage, useLanguage } from "@/contexts/LanguageContext";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { BlogContent } from "@/components/blog/BlogContent";
-import { CenturyTimeline } from "@/components/blog/CenturyTimeline";
+import { ScienceTree } from "@/components/blog/ScienceTree";
 import { LanguageToggle } from "@/components/blog/LanguageToggle";
 import NotFound from "@/pages/not-found";
 
@@ -237,7 +237,7 @@ function BlogPostContent() {
           )}
           {hasTimeline && (
             <div className="esc-floatrail">
-              <CenturyTimeline content={content} />
+              <ScienceTree content={content} />
             </div>
           )}
         </div>
