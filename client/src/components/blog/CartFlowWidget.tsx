@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { WIDGET_BOX } from "./widgetBox";
-import { Btn, Lead } from "./widgetParts";
+import { Btn, Lead, Status } from "./widgetParts";
 import { cn } from "@/lib/utils";
-
-// The same cart, three AI mistakes, each shown as the shape of its data
-// flow: a loop, a fork, and a sledgehammer. The reader finds the culprit
-// line in the code and the diagram changes shape when it is fixed.
 
 type Step = 0 | 1 | 2;
 const PRICE = 12;
@@ -24,8 +20,8 @@ const CODE: Record<Step, { bad: string[]; good: string[]; culprit: number }> = {
     culprit: 1,
   },
   2: {
-    bad: ["- 9 files, +412 −380", "  new cartReducer, new CartContext,", "  every consumer rewritten,", "  three tests deleted"],
-    good: ["- 1 file, +1 −3", "  read the store, drop the copy"],
+    bad: ["9 files, +412 −380", "  new cartReducer, one CartContext,", "  every screen reads it,", "  tests updated"],
+    good: ["9 files, reviewed", "  header, cart and checkout read one reducer"],
     culprit: 0,
   },
 };
@@ -39,13 +35,14 @@ const COPY = {
     cart: "Cart",
     renders: "Renders",
     find: "Click the guilty line.",
-    find2: "Click the diff to ask for the small fix instead.",
+    find2: "Click the diff to review it.",
+    reviewed: "Reviewed.",
     fixedLine: "Fixed.",
     status: {
-      0: (melted: boolean, fixed: boolean) =>
+      0: (looping: boolean, fixed: boolean) =>
         fixed
           ? "The price is computed during render. No effect, no loop: one render per change."
-          : melted
+          : looping
             ? "Maximum update depth exceeded. The effect writes the state it reads, so the arrow comes back to where it started."
             : "Add an item and watch the renders.",
       1: (h: number, c: number, fixed: boolean) =>
@@ -56,12 +53,12 @@ const COPY = {
             : `Header says $${h}, cart says $${c}. The copy forked off the store and never came back.`,
       2: (fixed: boolean) =>
         fixed
-          ? "Same behaviour as the rewrite, at one percent of the diff. Knowing where the state lives is the whole job."
-          : "The rewrite works. It also touched nine files to fix one line, and deleted the tests that would have said so.",
+          ? "It was better than what we had: one reducer, and every screen reads it. The hard part moved from writing the code to reading it."
+          : "Asked for a small fix, the AI replaced the whole cart state. Nine files you didn't write, and you have to decide if they are right.",
     },
     nodes: {
       items: "items", render: "render", effect: "effect", store: "store", copy: "cart copy", headerN: "Header", cartN: "Cart",
-      once: "once", files: "9 files", fix: "1 line",
+      once: "once", priced: "priced", reducer: "cartReducer", checkout: "Checkout",
     },
   },
   pt: {
@@ -72,13 +69,14 @@ const COPY = {
     cart: "Carrinho",
     renders: "Renders",
     find: "Clique na linha culpada.",
-    find2: "Clique no diff para pedir a correção pequena.",
+    find2: "Clique no diff para revisar.",
+    reviewed: "Revisado.",
     fixedLine: "Corrigido.",
     status: {
-      0: (melted: boolean, fixed: boolean) =>
+      0: (looping: boolean, fixed: boolean) =>
         fixed
           ? "O preço é calculado durante o render. Sem efeito, sem ciclo: um render por mudança."
-          : melted
+          : looping
             ? "Maximum update depth exceeded. O efeito escreve o estado que ele lê, então a seta volta para onde começou."
             : "Adicione um item e olhe os renders.",
       1: (h: number, c: number, fixed: boolean) =>
@@ -89,12 +87,12 @@ const COPY = {
             : `O cabeçalho diz $${h}, o carrinho diz $${c}. A cópia se separou do store e nunca mais voltou.`,
       2: (fixed: boolean) =>
         fixed
-          ? "O mesmo comportamento da reescrita, com um por cento do diff. Saber onde o estado mora é o trabalho todo."
-          : "A reescrita funciona. Também mexeu em nove arquivos para corrigir uma linha, e apagou os testes que diriam isso.",
+          ? "Ficou melhor do que o que a gente tinha: um reducer, e toda tela lê dele. A parte difícil saiu de escrever o código e foi para ler."
+          : "Pedida uma correção pequena, a IA trocou todo o estado do carrinho. Nove arquivos que você não escreveu, e é você quem decide se estão certos.",
     },
     nodes: {
       items: "items", render: "render", effect: "efeito", store: "store", copy: "cópia", headerN: "Cabeçalho", cartN: "Carrinho",
-      once: "uma vez", files: "9 arquivos", fix: "1 linha",
+      once: "uma vez", priced: "com preço", reducer: "cartReducer", checkout: "Checkout",
     },
   },
 };
@@ -102,13 +100,13 @@ const COPY = {
 const Box = ({ x, y, w = 70, text, hot, dim }: { x: number; y: number; w?: number; text: string; hot?: boolean; dim?: boolean }) => (
   <g>
     <rect x={x} y={y} width={w} height={26} fill="var(--ink)" stroke={hot ? "var(--danger)" : dim ? "var(--dark)" : "var(--line)"} strokeWidth={3} />
-    <text x={x + w / 2} y={y + 17} textAnchor="middle" fontSize={11} fontFamily="var(--mono)" fill={hot ? "var(--danger)" : "var(--bone)"}>{text}</text>
+    <text x={x + w / 2} y={y + 17} textAnchor="middle" fontSize={12} fontFamily="var(--mono)" fill={hot ? "var(--danger)" : "var(--bone)"}>{text}</text>
   </g>
 );
 const Arrow = ({ d, hot, label, lx, ly }: { d: string; hot?: boolean; label?: string; lx?: number; ly?: number }) => (
   <g>
     <path d={d} fill="none" stroke={hot ? "var(--danger)" : "var(--accent)"} strokeWidth={3} strokeDasharray={hot ? "6 4" : undefined} className={hot ? "esc-march" : undefined} markerEnd={hot ? "url(#cf-hot)" : "url(#cf-ok)"} />
-    {label && <text x={lx} y={ly} fontSize={10} fontFamily="var(--mono)" fill="var(--mid)">{label}</text>}
+    {label && <text x={lx} y={ly} fontSize={12} fontFamily="var(--mono)" fill="var(--mid)">{label}</text>}
   </g>
 );
 
@@ -127,7 +125,7 @@ const Diagram = ({ step, fixed, hot, n }: { step: Step; fixed: boolean; hot: boo
         <Box x={115} y={40} text={n.render} />
         <Arrow d="M80 53 L111 53" />
         {fixed ? (
-          <Box x={220} y={40} text="priced" />
+          <Box x={220} y={40} text={n.priced} />
         ) : (
           <>
             <Box x={220} y={40} text={n.effect} hot={hot} />
@@ -160,13 +158,19 @@ const Diagram = ({ step, fixed, hot, n }: { step: Step; fixed: boolean; hot: boo
         <Box x={10} y={40} text={n.store} />
         {fixed ? (
           <>
-            <Box x={200} y={40} w={90} text={n.fix} />
-            <Arrow d="M80 53 L196 53" />
+            <Box x={100} y={40} w={84} text={n.reducer} />
+            <Arrow d="M80 53 L96 53" />
+            {[n.headerN, n.cartN, n.checkout].map((t, i) => (
+              <g key={t}>
+                <Box x={210} y={6 + i * 34} w={84} text={t} />
+                <Arrow d={`M184 53 L206 ${19 + i * 34}`} />
+              </g>
+            ))}
           </>
         ) : (
           Array.from({ length: 9 }, (_, i) => (
             <g key={i}>
-              <rect x={120 + (i % 3) * 58} y={8 + Math.floor(i / 3) * 34} width={46} height={22} fill="var(--ink)" stroke="var(--danger)" strokeWidth={2} />
+              <rect x={120 + (i % 3) * 58} y={8 + Math.floor(i / 3) * 34} width={46} height={22} fill="var(--ink)" stroke="var(--line)" strokeWidth={2} />
               <path d={`M80 53 L${118 + (i % 3) * 58} ${19 + Math.floor(i / 3) * 34}`} stroke="var(--dark)" strokeWidth={2} fill="none" />
             </g>
           ))
@@ -226,7 +230,7 @@ export function CartFlowWidget({ label }: { label?: string }) {
   const melted = renders >= MELT;
   const header = (step === 1 && !isFixed ? 0 : store) * PRICE;
   const total = cart * PRICE;
-  const hot = step === 0 ? renders > 1 && !isFixed : step === 1 ? cart > 0 && !isFixed : !isFixed;
+  const hot = step === 0 ? renders > 1 && !isFixed : step === 1 && cart > 0 && !isFixed;
   const lines = isFixed ? CODE[step].good : CODE[step].bad;
   const status = step === 0 ? copy.status[0](melted || renders > 1, isFixed) : step === 1 ? copy.status[1](header, total, isFixed) : copy.status[2](isFixed);
 
@@ -234,9 +238,9 @@ export function CartFlowWidget({ label }: { label?: string }) {
     <span role="group" aria-label={label} className={WIDGET_BOX}>
       <Lead>{copy.lead}</Lead>
 
-      <span role="tablist" className="flex flex-wrap justify-center gap-2">
+      <span role="group" className="flex flex-wrap justify-center gap-2">
         {([0, 1, 2] as Step[]).map((s) => (
-          <Btn key={s} role="tab" aria-selected={s === step} active={s === step} onClick={() => choose(s)}>
+          <Btn key={s} aria-pressed={s === step} active={s === step} onClick={() => choose(s)}>
             {s + 1}. {copy.steps[s]}
           </Btn>
         ))}
@@ -255,7 +259,7 @@ export function CartFlowWidget({ label }: { label?: string }) {
                 onClick={() => fix(i)}
                 disabled={isFixed || !l.trim()}
                 className={cn(
-                  "min-h-6 cursor-pointer whitespace-pre px-3 text-left text-[var(--soft)] hover:bg-[var(--ink-2)] disabled:cursor-default disabled:hover:bg-transparent",
+                  "min-h-11 cursor-pointer whitespace-pre px-3 text-left text-[var(--soft)] hover:bg-[var(--ink-2)] disabled:cursor-default disabled:hover:bg-transparent",
                   guilty && hot && "text-[var(--bone)]",
                   isFixed && "text-[var(--accent-hi)]",
                 )}
@@ -264,7 +268,7 @@ export function CartFlowWidget({ label }: { label?: string }) {
               </button>
             );
           })}
-          <span className="px-3 pt-1 text-[var(--mid)]">{isFixed ? copy.fixedLine : step === 2 ? copy.find2 : copy.find}</span>
+          <span className="px-3 pt-1 text-[var(--mid)]">{isFixed ? (step === 2 ? copy.reviewed : copy.fixedLine) : step === 2 ? copy.find2 : copy.find}</span>
         </span>
         {step !== 2 && (
           <span className="flex min-w-36 flex-col justify-center border-[3px] border-[var(--line)] px-3 font-mono text-sm">
@@ -282,7 +286,7 @@ export function CartFlowWidget({ label }: { label?: string }) {
         )}
       </span>
 
-      <span aria-live="polite" className="block min-h-[3rem] max-w-md text-center font-mono text-sm leading-snug text-[var(--soft)]">{status}</span>
+      <Status>{status}</Status>
 
       {step !== 2 && (
         <Btn cta active onClick={add} disabled={step === 0 && melted && !isFixed} className="disabled:opacity-40">

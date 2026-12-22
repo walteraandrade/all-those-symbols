@@ -6,8 +6,9 @@ import { RaceWidget } from "./RaceWidget";
 import { TokenBudgetWidget } from "./TokenBudgetWidget";
 import { TwoFourSixWidget } from "./TwoFourSixWidget";
 import { ValidityWidget } from "./ValidityWidget";
+import type { WidgetKey } from "./widgetKeys";
 
-const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = {
+const widgets: Record<WidgetKey, (props: { label?: string }) => React.ReactNode> = {
   "#validity": ValidityWidget,
   "#request-race": RaceWidget,
   "#shannon": ShannonBench,
@@ -17,7 +18,7 @@ const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = 
   "#two-four-six": TwoFourSixWidget,
 };
 
-export default function Widget({ src, label }: { src: string; label?: string }) {
+export default function Widget({ src, label }: { src: WidgetKey; label?: string }) {
   const Component = widgets[src];
   return (
     <MotionConfig reducedMotion="user">

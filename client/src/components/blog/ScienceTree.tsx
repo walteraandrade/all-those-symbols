@@ -4,24 +4,15 @@ import { cn } from "@/lib/utils";
 
 const READ_LINE = 0.6;
 const PROSE = ".blog-prose";
-const HIGHLIGHT = "century-name";
-const LEAVING_HIGHLIGHT = "century-name-leaving";
+const HIGHLIGHT = "philosopher-name";
+const LEAVING_HIGHLIGHT = "philosopher-name-leaving";
 const HIGHLIGHT_FADE_MS = 450;
 
-// each stop grows a branch on the tree of what philosophy gave birth to
-const BRANCHES: { y: number; side: -1 | 0 | 1; en: string[]; pt: string[] }[] = [
-  { y: 104, side: -1, en: ["physics", "biology", "logic"], pt: ["física", "biologia", "lógica"] },
-  { y: 88, side: 1, en: ["science"], pt: ["ciência"] },
-  { y: 72, side: -1, en: ["calculus"], pt: ["cálculo"] },
-  { y: 56, side: 1, en: ["formal logic"], pt: ["lógica formal"] },
-  { y: 42, side: -1, en: ["logic as algebra"], pt: ["álgebra da lógica"] },
-  { y: 30, side: 0, en: ["computing"], pt: ["computação"] },
-];
+type Branch = { y: number; side: -1 | 0 | 1; en: string[]; pt: string[] };
 
-const STOPS = [
+const STOPS: { branch: Branch; en: { phrase: string; label: string; brief: string }; pt: { phrase: string; label: string; brief: string } }[] = [
   {
-    from: -4,
-    to: -4,
+    branch: { y: 140, side: -1, en: ["physics", "biology", "logic"], pt: ["física", "biologia", "lógica"] },
     en: {
       phrase: "Aristotle (4th century BC)",
       label: "4th century BC",
@@ -34,8 +25,7 @@ const STOPS = [
     },
   },
   {
-    from: 16,
-    to: 17,
+    branch: { y: 120, side: 1, en: ["science"], pt: ["ciência"] },
     en: {
       phrase: "Francis Bacon (16th–17th centuries)",
       label: "16th–17th centuries",
@@ -48,8 +38,7 @@ const STOPS = [
     },
   },
   {
-    from: 17,
-    to: 18,
+    branch: { y: 100, side: -1, en: ["calculus"], pt: ["cálculo"] },
     en: {
       phrase: "Leibniz (17th–18th centuries)",
       label: "17th–18th centuries",
@@ -62,8 +51,7 @@ const STOPS = [
     },
   },
   {
-    from: 19,
-    to: 20,
+    branch: { y: 80, side: 1, en: ["formal logic"], pt: ["lógica formal"] },
     en: {
       phrase: "Frege (19th–20th centuries)",
       label: "19th–20th centuries",
@@ -76,8 +64,7 @@ const STOPS = [
     },
   },
   {
-    from: 19,
-    to: 19,
+    branch: { y: 60, side: -1, en: ["algebra"], pt: ["álgebra"] },
     en: {
       phrase: "Boole (19th century)",
       label: "19th century",
@@ -90,8 +77,7 @@ const STOPS = [
     },
   },
   {
-    from: 20,
-    to: 21,
+    branch: { y: 30, side: 0, en: ["computing"], pt: ["computação"] },
     en: {
       phrase: "Claude Shannon",
       label: "20th–21st centuries",
@@ -188,14 +174,14 @@ export function ScienceTree({ content }: { content: string }) {
     if (!range || !root || !("highlights" in CSS)) return;
 
     CSS.highlights.set(HIGHLIGHT, new Highlight(range));
-    fadeColor(root, "--century-name-bg", "transparent", "var(--accent-dark)");
+    fadeColor(root, "--philosopher-name-bg", "transparent", "var(--accent-dark)");
 
     return () => {
       const leaving = new Highlight(range);
-      const currentColor = getComputedStyle(root).getPropertyValue("--century-name-bg");
+      const currentColor = getComputedStyle(root).getPropertyValue("--philosopher-name-bg");
       CSS.highlights.delete(HIGHLIGHT);
       CSS.highlights.set(LEAVING_HIGHLIGHT, leaving);
-      fadeColor(root, "--century-name-leaving-bg", currentColor, "transparent").onfinish = () => {
+      fadeColor(root, "--philosopher-name-leaving-bg", currentColor, "transparent").onfinish = () => {
         if (CSS.highlights.get(LEAVING_HIGHLIGHT) === leaving) CSS.highlights.delete(LEAVING_HIGHLIGHT);
       };
     };
@@ -210,38 +196,39 @@ export function ScienceTree({ content }: { content: string }) {
       className={cn(
         "z-40 border-2 border-[var(--accent)] bg-[var(--ink-2)] px-3 py-2.5 font-mono lg:mt-6",
         "pointer-events-none transition-[opacity,visibility] duration-[180ms] ease-[steps(3)]",
-        "esc-tlbar",
+        "esc-treebar",
         view.visible ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
       <strong className="block font-['League_Spartan',sans-serif] text-base leading-tight font-bold text-[var(--bone)]">
         {label}
       </strong>
-      <svg viewBox="0 0 240 132" aria-hidden="true" className="esc-tree mt-1 block w-full" shapeRendering="crispEdges">
-        <rect x={118} y={26} width={4} height={94} fill="var(--mid)" />
-        <rect x={96} y={118} width={48} height={4} fill="var(--mid)" />
-        <text x={120} y={131} textAnchor="middle" fontSize={9} fontFamily="var(--mono)" fill="var(--soft)">{COPY[lang].root}</text>
-        {BRANCHES.map((br, i) => {
-          if (i > view.index) return null;
+      <svg viewBox="0 0 228 172" aria-hidden="true" className="esc-tree mt-1 block w-full" shapeRendering="crispEdges">
+        <rect x={112} y={30} width={4} height={122} fill="var(--mid)" />
+        <rect x={90} y={150} width={48} height={4} fill="var(--mid)" />
+        <text x={114} y={168} textAnchor="middle" fontSize={12} fontFamily="var(--mono)" fill="var(--soft)">{COPY[lang].root}</text>
+        {STOPS.slice(0, view.index + 1).map(({ branch: br }, i) => {
           const now = i === view.index;
           const c = now ? "var(--accent)" : "var(--line)";
           const t = now ? "var(--accent-hi)" : "var(--soft)";
+          const leaves = br[lang];
           if (br.side === 0) {
             return (
               <g key={i}>
-                <rect x={110} y={br.y - 8} width={20} height={4} fill={c} />
-                <rect x={114} y={br.y - 12} width={12} height={4} fill={c} />
-                <text x={120} y={br.y - 16} textAnchor="middle" fontSize={10} fontFamily="var(--mono)" fill={t}>{br[lang][0]}</text>
+                <rect x={104} y={br.y - 4} width={20} height={4} fill={c} />
+                <rect x={108} y={br.y - 8} width={12} height={4} fill={c} />
+                <text x={114} y={br.y - 12} textAnchor="middle" fontSize={12} fontFamily="var(--mono)" fill={t}>{leaves[0]}</text>
               </g>
             );
           }
-          const x0 = br.side < 0 ? 90 : 122;
+          const left = br.side < 0;
+          const x0 = left ? 96 : 116;
           return (
             <g key={i}>
-              <rect x={x0} y={br.y} width={28} height={3} fill={c} />
-              <rect x={br.side < 0 ? x0 : x0 + 25} y={br.y - 6} width={3} height={6} fill={c} />
-              {br[lang].map((leaf, k) => (
-                <text key={leaf} x={br.side < 0 ? 86 : 154} y={br.y + 3 - (br[lang].length - 1 - k) * 10} textAnchor={br.side < 0 ? "end" : "start"} fontSize={8} fontFamily="var(--mono)" fill={t}>{leaf}</text>
+              <rect x={x0} y={br.y} width={16} height={3} fill={c} />
+              <rect x={left ? x0 : x0 + 13} y={br.y - 6} width={3} height={6} fill={c} />
+              {leaves.map((leaf, k) => (
+                <text key={leaf} x={left ? 92 : 136} y={br.y + 4 - (leaves.length - 1 - k) * 13} textAnchor={left ? "end" : "start"} fontSize={12} fontFamily="var(--mono)" fill={t}>{leaf}</text>
               ))}
             </g>
           );

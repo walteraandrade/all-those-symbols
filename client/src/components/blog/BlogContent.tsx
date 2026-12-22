@@ -4,8 +4,9 @@ import remarkGfm from "remark-gfm";
 import { slugify } from "@/lib/utils";
 import { CHROME } from "@/lib/blog/chrome";
 import type { PostLang } from "@/lib/blog/types";
+import { WIDGET_KEYS, type WidgetKey } from "./widgetKeys";
 
-const widgetSrcs = new Set(["#validity", "#request-race", "#shannon", "#euclid", "#token-budget", "#cart-flow", "#two-four-six"]);
+const isWidget = (src?: string): src is WidgetKey => WIDGET_KEYS.includes(src as WidgetKey);
 const Widget = lazy(() => import("./Widgets"));
 
 const sizeFromSrc = (src?: string) => {
@@ -15,7 +16,7 @@ const sizeFromSrc = (src?: string) => {
 
 const components: Components = {
   img: ({ src, alt }) =>
-    src && widgetSrcs.has(src) ? (
+    isWidget(src) ? (
       <Suspense fallback={<span className="block min-h-64" />}>
         <Widget src={src} label={alt} />
       </Suspense>

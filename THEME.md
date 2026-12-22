@@ -31,13 +31,13 @@ Sprite shading is three tones: bone tops, mid y+ walls, dark x+ walls.
 | Use | Font |
 |-----|------|
 | Headings / brand / buttons / card leads | League Spartan (600-800) |
-| Sentences: essays, bio, project and post descriptions | Literata |
+| Sentences: essays, bio, project and post descriptions | Inter |
 | Labels: nav, tags, metadata, taglines, code | JetBrains Mono |
 
-Serif for sentences, mono for labels. All three are self-hosted and preloaded.
+Sans for sentences (never a serif), mono for labels. All three are self-hosted and preloaded.
 Sizes come from one scale, in rem: `--fs-xs` 13, `--fs-sm` 15, `--fs-base` 16,
 `--fs-md` 17, `--fs-lg` 20, then fluid `--fs-h2`, `--fs-h1`, `--fs-hero`.
-Essay prose is 18px Literata at 1.75. Nothing under 12px.
+Essay prose is 18px Inter at 1.75. Nothing under 12px.
 
 ## Pixel art
 All art is generated from code, rendered to canvas at 1px per cell and
@@ -72,8 +72,8 @@ follow the theme.
 - Favicon set: `script/build-brand.ts` draws it from the same tribar.
 
 ## Motion
-- Sprite animation steps at 8fps (water, wheel) or every 3s (Necker), pauses
-  offscreen, and holds frame 0 under reduced motion.
+- Sprite animation steps at 12fps (tribar, wheel, Necker slide), pauses
+  offscreen, and holds a still frame under reduced motion.
 - Stepped CSS transitions on hover and focus. The spinner and gem menu animate
   only under `prefers-reduced-motion: no-preference`.
 

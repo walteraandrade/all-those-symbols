@@ -124,14 +124,14 @@ export const CONSTRUCTIONS: Record<string, PixelMap> = Object.fromEntries(
 // from two cells up. The last frame is the finished model.
 const LIFT = 2;
 const STEPS = 16;
-export function buildFrames(voxels: Voxel[], cell = CELL): PixelMap[] {
+export function buildFrames(voxels: Voxel[]): PixelMap[] {
   const order = [...voxels].sort((a, b) => a[2] - b[2] || a[0] + a[1] - (b[0] + b[1]));
   const lands = order.map((_, i) => Math.floor((i * STEPS) / order.length) + LIFT);
   const frame = [...voxels, ...voxels.map(([x, y, z, m]): Voxel => [x, y, z + LIFT, m])];
   return Array.from({ length: STEPS + LIFT + 1 }, (_, f) =>
     makeVoxels(
       order.flatMap(([x, y, z, m], i): Voxel[] => (f < lands[i] - LIFT ? [] : [[x, y, z + Math.max(0, lands[i] - f), m]])),
-      cell,
+      CELL,
       frame,
     ),
   );

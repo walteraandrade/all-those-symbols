@@ -1,18 +1,12 @@
 // Escher design system: pixel sprites rendered to canvas at 1px per cell and
 // upscaled with nearest-neighbor. Canvas avoids the hairline seams box-shadow
 // sprites show at fractional zoom. Shapes come from ./geometry.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { makeNecker, makePenrose, makeWheel, standUp, type PixelMap } from "./geometry";
 import { constructionFrames, WALKER_MAP } from "./constructions";
+import { resolver, still } from "./pixels";
 
 type Palette = Record<string, string>;
-
-// palette entries starting with "--" resolve against the page's CSS vars,
-// so sprites follow the active theme
-const resolver = (el: Element) => {
-  const styles = getComputedStyle(el);
-  return (c: string) => (c.startsWith("--") ? styles.getPropertyValue(c).trim() || "#f0f" : c);
-};
 
 type Dot = [number, number, string];
 
@@ -36,8 +30,6 @@ const paint = (canvas: HTMLCanvasElement, map: PixelMap, palette: Palette, color
     ctx.fillRect(x, y, 1, 1);
   }
 };
-
-const still = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // a fixed pseudo-random number in [0, 1) for each seed, so spray is
 // different drop to drop but the same on every visit
@@ -364,7 +356,7 @@ export function WheelScene({ scale = 6 }: { scale?: number }) {
 function useBuild(ref: React.RefObject<HTMLElement | null>, count: number, fps: number) {
   const [frame, setFrame] = useState(count - 1);
   const timer = useRef<number | undefined>(undefined);
-  const play = () => {
+  const play = useCallback(() => {
     if (still()) return;
     window.clearInterval(timer.current);
     let f = 0;
@@ -374,7 +366,7 @@ function useBuild(ref: React.RefObject<HTMLElement | null>, count: number, fps: 
       setFrame(Math.min(f, count - 1));
       if (f >= count - 1) window.clearInterval(timer.current);
     }, 1000 / fps);
-  };
+  }, [count, fps]);
   useEffect(() => {
     const el = ref.current;
     if (!el || still()) return;
@@ -389,7 +381,7 @@ function useBuild(ref: React.RefObject<HTMLElement | null>, count: number, fps: 
       io.disconnect();
       window.clearInterval(timer.current);
     };
-  }, [ref, count]);
+  }, [ref, play]);
   return { frame, play };
 }
 
@@ -407,7 +399,7 @@ export function Construction({ title, fallback, scale = 3 }: { title: string; fa
     if (!card || frames.length < 2) return;
     card.addEventListener("pointerenter", play);
     return () => card.removeEventListener("pointerenter", play);
-  }, [frames.length]);
+  }, [frames.length, play]);
 
   useEffect(() => {
     if (ref.current) paint(ref.current, map, POLY_PAL);
@@ -441,6 +433,8 @@ export function StairWalker({ list }: { list: React.RefObject<HTMLElement | null
     let at = bottom;
     let goal: number | null = null;
     let busy = false;
+    let hopping: number | undefined;
+    let blink: number | undefined;
     put(spot(at));
     me.style.opacity = "1";
     if (still()) return;
@@ -450,12 +444,12 @@ export function StairWalker({ list }: { list: React.RefObject<HTMLElement | null
       const [x1, y1] = spot(to);
       let f = 0;
       busy = true;
-      const timer = window.setInterval(() => {
+      hopping = window.setInterval(() => {
         f += 1;
         const t = f / HOP;
         put([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - 30 * 4 * t * (1 - t)]);
         if (f < HOP) return;
-        window.clearInterval(timer);
+        window.clearInterval(hopping);
         at = to;
         busy = false;
         done();
@@ -474,7 +468,7 @@ export function StairWalker({ list }: { list: React.RefObject<HTMLElement | null
       if (at > 0) return hop(at - 1, () => {});
       // from the top step the figure is simply at the foot again
       me.style.opacity = "0";
-      window.setTimeout(() => {
+      blink = window.setTimeout(() => {
         at = bottom;
         put(spot(at));
         me.style.opacity = "1";
@@ -495,6 +489,8 @@ export function StairWalker({ list }: { list: React.RefObject<HTMLElement | null
     window.addEventListener("resize", onResize);
     return () => {
       window.clearInterval(clock);
+      window.clearInterval(hopping);
+      window.clearTimeout(blink);
       host.removeEventListener("pointerover", aim);
       host.removeEventListener("focusin", aim);
       host.removeEventListener("pointerleave", release);

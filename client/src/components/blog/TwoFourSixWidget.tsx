@@ -4,11 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { WIDGET_BOX } from "./widgetBox";
 import { Btn, Lead, Status } from "./widgetParts";
 import { cn } from "@/lib/utils";
-
-// Wason's 2-4-6 task (1960): the reader hunts a hidden rule for triples, and
-// learns how many of their own tests could ever have proven them wrong.
-
-type Triple = [number, number, number];
+import { GUESSES, rule, type Triple } from "./logic";
 
 const SWAN = [
   ".....ww...",
@@ -22,16 +18,6 @@ const SWAN = [
 ];
 const WHITE = { w: "--bone", b: "--mid" };
 const BLACK = { w: "--dark", b: "--danger" };
-
-const rule = ([a, b, c]: Triple) => a < b && b < c;
-
-const GUESSES: { id: string; test: (t: Triple) => boolean }[] = [
-  { id: "plus2", test: ([a, b, c]) => b - a === 2 && c - b === 2 && a % 2 === 0 },
-  { id: "step", test: ([a, b, c]) => b - a === c - b && b > a },
-  { id: "even", test: (t) => t.every((n) => n % 2 === 0) },
-  { id: "sum", test: ([a, b, c]) => a + b === c },
-  { id: "up", test: rule },
-];
 
 const COPY = {
   en: {
@@ -56,7 +42,10 @@ const COPY = {
         ? `You ran ${n} ${n === 1 ? "test" : "tests"}, and your idea expected every one of them to pass. None could have proven you wrong.`
         : `You ran ${n} ${n === 1 ? "test" : "tests"}. Only ${risky} of them ${risky === 1 ? "was" : "were"} one your idea expected to fail, the only kind that could have proven you wrong.`,
     swans: "White: tests your idea expected to pass. Black: tests it expected to fail.",
-    caught: (t: string) => `${t} followed the rule though your idea said it would not. That test had already proven you wrong.`,
+    caught: (t: string, followed: boolean) =>
+      followed
+        ? `${t} followed the rule though your idea said it would not. That test had already proven you wrong.`
+        : `${t} broke the rule though your idea said it would follow. That test had already proven you wrong.`,
     refutes: "refutes you",
     moral: "Every white swan Europe saw was a 2, 4, 6. Nobody went looking for the triple that should break the rule.",
     empty: "No tests yet. Try a triple.",
@@ -85,7 +74,10 @@ const COPY = {
         ? `Você fez ${n} ${n === 1 ? "teste" : "testes"}, e a sua ideia esperava que todos passassem. Nenhum podia provar que você estava errado.`
         : `Você fez ${n} ${n === 1 ? "teste" : "testes"}. Só ${risky} ${risky === 1 ? "era um que" : "eram dos que"} a sua ideia esperava que falhasse, o único tipo que podia provar que você estava errado.`,
     swans: "Brancos: testes que a sua ideia esperava que passassem. Negros: testes que ela esperava que falhassem.",
-    caught: (t: string) => `${t} obedeceu à regra, mas a sua ideia dizia que não. Esse teste já tinha provado que você estava errado.`,
+    caught: (t: string, followed: boolean) =>
+      followed
+        ? `${t} obedeceu à regra, mas a sua ideia dizia que não. Esse teste já tinha provado que você estava errado.`
+        : `${t} quebrou a regra, mas a sua ideia dizia que obedeceria. Esse teste já tinha provado que você estava errado.`,
     refutes: "te refuta",
     moral: "Cada cisne branco que a Europa viu era um 2, 4, 6. Ninguém foi procurar o trio que devia quebrar a regra.",
     empty: "Nenhum teste ainda. Tente um trio.",
@@ -94,13 +86,16 @@ const COPY = {
   },
 };
 
+const START: Triple[] = [[2, 4, 6]];
+const DRAFT = ["8", "10", "12"];
+
 const cell = "w-16 border-[3px] border-[var(--mid)] bg-[var(--ink)] px-2 py-2 text-center font-mono text-lg text-[var(--bone)] focus-visible:border-[var(--accent)] focus-visible:outline-none";
 
 export function TwoFourSixWidget({ label }: { label?: string }) {
   const { lang } = useLanguage();
   const copy = COPY[lang];
-  const [draft, setDraft] = useState(["8", "10", "12"]);
-  const [tests, setTests] = useState<Triple[]>([[2, 4, 6]]);
+  const [draft, setDraft] = useState(DRAFT);
+  const [tests, setTests] = useState(START);
   const [guess, setGuess] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
 
@@ -165,10 +160,10 @@ export function TwoFourSixWidget({ label }: { label?: string }) {
       </span>
 
       {picking && !guess && (
-        <span role="radiogroup" aria-label={copy.pick} className="flex w-full flex-col gap-2">
+        <span role="group" aria-label={copy.pick} className="flex w-full flex-col gap-2">
           <span className="text-center font-mono text-sm text-[var(--soft)]">{copy.pick}</span>
           {GUESSES.map((g) => (
-            <Btn key={g.id} role="radio" aria-checked={false} onClick={() => setGuess(g.id)} className="text-left">
+            <Btn key={g.id} onClick={() => setGuess(g.id)} className="text-left">
               {copy.guesses[g.id]}
             </Btn>
           ))}
@@ -181,7 +176,7 @@ export function TwoFourSixWidget({ label }: { label?: string }) {
             {guess === "up" ? copy.right : copy.wrong}
           </span>
           <span className="text-[var(--bone)]">{copy.tally(own.length, risky)}</span>
-          {missed && <span className="text-[var(--danger)]">{copy.caught(missed.join(", "))}</span>}
+          {missed && <span className="text-[var(--danger)]">{copy.caught(missed.join(", "), rule(missed))}</span>}
           {own.length > 0 && <span className="text-xs text-[var(--mid)]">{copy.swans}</span>}
           <span className="text-[var(--soft)]">{copy.moral}</span>
         </span>
@@ -196,8 +191,8 @@ export function TwoFourSixWidget({ label }: { label?: string }) {
             onClick={() => {
               setGuess(null);
               setPicking(false);
-              setTests([[2, 4, 6]]);
-              setDraft(["8", "10", "12"]);
+              setTests(START);
+              setDraft(DRAFT);
             }}
           >
             {copy.again}

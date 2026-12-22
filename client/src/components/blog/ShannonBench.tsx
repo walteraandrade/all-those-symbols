@@ -1,34 +1,9 @@
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { contacts, GOALS, lit, ROWS, type Wiring } from "./logic";
 import { WIDGET_BOX } from "./widgetBox";
-import { Btn, Lead } from "./widgetParts";
+import { Btn, Lead, Status } from "./widgetParts";
 import { cn } from "@/lib/utils";
-
-// Shannon's bench: two switches wired in a row or side by side, either one
-// reversed. The truth table fills in as the reader flips them, and each
-// challenge asks for a sentence built out of wire.
-
-type Wiring = { series: boolean; notA: boolean; notB: boolean };
-
-const ROWS: [boolean, boolean][] = [
-  [true, true],
-  [true, false],
-  [false, true],
-  [false, false],
-];
-const lit = (w: Wiring, a: boolean, b: boolean) => {
-  const ca = w.notA ? !a : a;
-  const cb = w.notB ? !b : b;
-  return w.series ? ca && cb : ca || cb;
-};
-
-const GOALS = [
-  { id: "and", table: [true, false, false, false] },
-  { id: "or", table: [true, true, true, false] },
-  { id: "if", table: [true, false, true, true] },
-  { id: "nand", table: [false, true, true, true] },
-  { id: "nor", table: [false, false, false, true] },
-];
 
 const COPY = {
   en: {
@@ -134,8 +109,7 @@ export function ShannonBench({ label }: { label?: string }) {
   const table = ROWS.map(([p, q]) => lit(w, p, q));
   const matched = table.every((v, i) => v === target.table[i]);
   const filled = seen.size === 4;
-  const ca = w.notA ? !a : a;
-  const cb = w.notB ? !b : b;
+  const [ca, cb] = contacts(w, a, b);
   const wire = on ? LIVE : INK;
 
   return (
@@ -220,7 +194,7 @@ export function ShannonBench({ label }: { label?: string }) {
         })}
       </span>
 
-      <span aria-live="polite" className="block min-h-[3rem] max-w-md text-center font-mono text-sm leading-snug text-[var(--soft)]">
+      <Status>
         {!filled ? copy.flip : matched ? (
           <>
             <span className="block font-['League_Spartan',sans-serif] text-base font-bold text-[var(--accent)]">{copy.match}</span>
@@ -228,7 +202,7 @@ export function ShannonBench({ label }: { label?: string }) {
             {goal === GOALS.length - 1 && <span className="mt-1 block text-[var(--bone)]">{copy.done}</span>}
           </>
         ) : copy.off}
-      </span>
+      </Status>
 
       {filled && matched && goal < GOALS.length - 1 && (
         <Btn

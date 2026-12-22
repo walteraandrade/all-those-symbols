@@ -1,40 +1,15 @@
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { FORMS, implies, ROW_OBJECTS as ROWS, type Row } from "./logic";
 import { WIDGET_BOX } from "./widgetBox";
-import { Btn, Lead } from "./widgetParts";
+import { Btn, Lead, Status } from "./widgetParts";
 import { cn } from "@/lib/utils";
-
-// Frege's split between syntax and meaning, tried by hand: pick an argument
-// form, swap the words for anything at all, and the truth table's verdict
-// does not move. Invalid forms show the row that breaks them.
-
-type Row = { a: boolean; b: boolean };
-type Form = {
-  id: string;
-  minor: (r: Row) => boolean;
-  conclusion: (r: Row) => boolean;
-  symbols: [string, string, string];
-};
-
-const ROWS: Row[] = [
-  { a: true, b: true },
-  { a: true, b: false },
-  { a: false, b: true },
-  { a: false, b: false },
-];
-const implies = ({ a, b }: Row) => !a || b;
-
-const FORMS: Form[] = [
-  { id: "mp", minor: (r) => r.a, conclusion: (r) => r.b, symbols: ["A → B", "A", "B"] },
-  { id: "ac", minor: (r) => r.b, conclusion: (r) => r.a, symbols: ["A → B", "B", "A"] },
-  { id: "mt", minor: (r) => !r.b, conclusion: (r) => !r.a, symbols: ["A → B", "¬B", "¬A"] },
-  { id: "da", minor: (r) => !r.a, conclusion: (r) => !r.b, symbols: ["A → B", "¬A", "¬B"] },
-];
 
 type Pair = { a: string; b: string; notA: string; notB: string };
 
 const COPY = {
   en: {
+    formLabel: "Argument form",
     lead: "Pick a form. Then swap the words for anything and watch the verdict.",
     forms: { mp: "Modus ponens", ac: "Affirming the consequent", mt: "Modus tollens", da: "Denying the antecedent" } as Record<string, string>,
     swap: "Swap the words",
@@ -58,6 +33,7 @@ const COPY = {
     tried: (n: number) => (n > 1 ? `${n} different contents, one form, one verdict. Validity lives in the form.` : "Now swap the words."),
   },
   pt: {
+    formLabel: "Forma do argumento",
     lead: "Escolha uma forma. Depois troque as palavras por qualquer coisa e veja o veredito.",
     forms: { mp: "Modus ponens", ac: "Afirmar o consequente", mt: "Modus tollens", da: "Negar o antecedente" } as Record<string, string>,
     swap: "Trocar as palavras",
@@ -91,7 +67,7 @@ export function ValidityWidget({ label }: { label?: string }) {
   const [pair, setPair] = useState(0);
   const [seen, setSeen] = useState(() => new Set([0]));
 
-  const form = FORMS.find((f) => f.id === formId)!;
+  const form = FORMS.find((f) => f.id === formId) ?? FORMS[0];
   const p = copy.pairs[pair];
   const phrase = (s: string) => ({ A: p.a, B: p.b, "¬A": p.notA, "¬B": p.notB })[s] ?? s;
   const live = ROWS.map((r) => ({ r, premises: implies(r) && form.minor(r), conclusion: form.conclusion(r) }));
@@ -107,7 +83,7 @@ export function ValidityWidget({ label }: { label?: string }) {
     <span role="group" aria-label={label} className={WIDGET_BOX}>
       <Lead>{copy.lead}</Lead>
 
-      <span role="radiogroup" aria-label="Form" className="flex flex-wrap justify-center gap-2">
+      <span role="radiogroup" aria-label={copy.formLabel} className="flex flex-wrap justify-center gap-2">
         {FORMS.map((f) => (
           <Btn key={f.id} role="radio" aria-checked={f.id === formId} active={f.id === formId} onClick={() => setFormId(f.id)}>
             {copy.forms[f.id]}
@@ -163,10 +139,10 @@ export function ValidityWidget({ label }: { label?: string }) {
         </span>
       </span>
 
-      <span aria-live="polite" className="block max-w-md text-center font-mono text-sm leading-snug text-[var(--soft)]">
+      <Status>
         {broken ? copy.counter(p, broken.r) : copy.holds}
         <span className="mt-2 block text-[var(--bone)]">{copy.tried(seen.size)}</span>
-      </span>
+      </Status>
     </span>
   );
 }

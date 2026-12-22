@@ -4,6 +4,7 @@
 // the plane, and now and then one cube lights by itself. It fades out toward
 // the bottom on a Bayer dither, and holds still for reduced motion.
 import { useEffect, useRef } from "react";
+import { BAYER, resolver, still } from "./pixels";
 
 const PX = 3;
 const C = 8;
@@ -35,19 +36,20 @@ for (let dy = 0; dy < 2 * C; dy++) {
   }
 }
 
+type Rgb = number[];
+const rgb = (c: string): Rgb => {
+  const n = parseInt(c.replace("#", ""), 16);
+  return [n >> 16, (n >> 8) & 0xff, n & 0xff];
+};
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const pack = ([r, g, b]: Rgb) => (255 << 24) | (b << 16) | (g << 8) | r;
+
 // tones per light level, as [top, left, right]: stone at rest, then three
 // steps of verdigris for the wake and the crest of a ring
-const hex = (h: string) => {
-  const n = parseInt(h.slice(1), 16);
-  return (255 << 24) | ((n & 0xff) << 16) | (n & 0xff00) | (n >> 16);
+const levels = (resolve: (c: string) => string) => {
+  const [ink, stone, dark, mid, shadow] = ["--ink-2", "--dark", "--accent-dark", "--accent-mid", "--shadow"].map((v) => rgb(resolve(v)));
+  return [mix(ink, stone, 0.1), mix(ink, dark, 0.35), dark, mid].map((top) => [top, mix(top, shadow, 0.25), mix(top, shadow, 0.42)].map(pack));
 };
-const LEVELS = [
-  ["#23211b", "#1b1a14", "#171610"],
-  ["#1f2f29", "#1a2622", "#16201c"],
-  ["#1d4a41", "#173a33", "#122c27"],
-  ["#33796a", "#2a6458", "#1d4a41"],
-].map((row) => row.map(hex));
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 export function TumblingBlocks() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -57,7 +59,8 @@ export function TumblingBlocks() {
     const host = canvas?.parentElement;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !host || !ctx) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frozen = still();
+    const LEVELS = levels(resolver(canvas));
 
     let cols = 0;
     let rows = 0;
@@ -149,7 +152,7 @@ export function TumblingBlocks() {
 
     size();
     draw();
-    if (still) {
+    if (frozen) {
       const ro = new ResizeObserver(() => { size(); draw(); });
       ro.observe(host);
       return () => ro.disconnect();

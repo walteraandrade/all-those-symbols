@@ -1,21 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { WIDGET_BOX } from "./widgetBox";
 import { Btn, Lead } from "./widgetParts";
 import { cn } from "@/lib/utils";
+import { FRESH_RACE, race, type Album, type Event } from "./raceMachine";
 
-// The bug from the second day, made of events instead of switches: two
-// screens get the same taps and the same replies from a fake network. One
-// keeps three booleans, the other a state machine. Replies arrive out of
-// order and the Wi-Fi drops, and only one of them stays coherent.
-
-type Album = "cats" | "dogs";
-type Flags = { loading: boolean; error: boolean; data: Album | null; tab: Album | null };
-type Machine = { state: "idle" | "loading" | "data" | "error"; album: Album | null };
-type Flight = { id: number; album: Album; at: number; ok: boolean };
-type Log = { id: number; text: string; ignored: boolean };
-
-const LATENCY: Record<Album, number> = { cats: 26, dogs: 7 };
 const TICK = 100;
 
 const COPY = {
@@ -35,7 +24,7 @@ const COPY = {
     reply: (a: string) => `reply: ${a}`,
     fail: (a: string) => `failed: ${a}`,
     ignored: (why: string) => `machine ignores it: ${why}`,
-    stale: "not waiting for that album",
+    stale: "it is not the reply it is waiting for",
     log: "Events",
     moral: (bad: number) =>
       bad === 0
@@ -59,7 +48,7 @@ const COPY = {
     reply: (a: string) => `resposta: ${a}`,
     fail: (a: string) => `falhou: ${a}`,
     ignored: (why: string) => `a máquina ignora: ${why}`,
-    stale: "não está esperando esse álbum",
+    stale: "não é a resposta que ela espera",
     log: "Eventos",
     moral: (bad: number) =>
       bad === 0
@@ -68,9 +57,6 @@ const COPY = {
     reset: "Recomeçar",
   },
 };
-
-const FRESH_FLAGS: Flags = { loading: false, error: false, data: null, tab: null };
-const FRESH_MACHINE: Machine = { state: "idle", album: null };
 
 const Phone = ({ title, tab, children, bad }: { title: string; tab: string | null; children: React.ReactNode; bad?: string }) => (
   <span className="flex min-w-0 flex-1 flex-col gap-2">
@@ -99,63 +85,24 @@ const Photos = ({ label }: { label: string }) => (
 export function RaceWidget({ label }: { label?: string }) {
   const { lang } = useLanguage();
   const copy = COPY[lang];
-  const [now, setNow] = useState(0);
   const [wifi, setWifi] = useState(true);
-  const [flights, setFlights] = useState<Flight[]>([]);
-  const [flags, setFlags] = useState<Flags>(FRESH_FLAGS);
-  const [machine, setMachine] = useState<Machine>(FRESH_MACHINE);
-  const [log, setLog] = useState<Log[]>([]);
-  const [bad, setBad] = useState(0);
-  const seq = useRef(0);
+  const [r, dispatch] = useReducer(race, FRESH_RACE);
+  const { flags, machine, log, bad } = r;
   const name = (a: Album) => copy.albums[a];
-
-  const note = (text: string, ignored = false) => setLog((l) => [...l.slice(-7), { id: ++seq.current, text, ignored }]);
+  const flagsBad = r.shown && copy[r.shown];
+  const line = (e: Event) =>
+    e.kind === "ignored" ? copy.ignored(copy.stale) : e.kind === "tap" ? copy.tap(name(e.album)) : e.kind === "reply" ? copy.reply(name(e.album)) : copy.fail(name(e.album));
 
   useEffect(() => {
-    if (!flights.length) return;
-    const t = window.setInterval(() => setNow((n) => n + 1), TICK);
+    if (!r.flights.length) return;
+    const t = window.setInterval(() => dispatch({ type: "tick" }), TICK);
     return () => window.clearInterval(t);
-  }, [flights.length]);
+  }, [r.flights.length]);
 
-  useEffect(() => {
-    const landed = flights.filter((f) => f.at <= now);
-    if (!landed.length) return;
-    setFlights((fs) => fs.filter((f) => f.at > now));
-    let m = machine;
-    for (const f of landed) {
-      note(f.ok ? copy.reply(name(f.album)) : copy.fail(name(f.album)));
-      // the usual hand-written handlers: set what the reply says, forget the rest
-      setFlags((s) => (f.ok ? { ...s, loading: false, data: f.album } : { ...s, loading: false, error: true }));
-      if (m.state !== "loading" || m.album !== f.album) note(copy.ignored(copy.stale), true);
-      else m = { state: f.ok ? "data" : "error", album: f.album };
-    }
-    setMachine(m);
-  }, [now]);
-
-  const flagsWrong = flags.data !== null && flags.tab !== flags.data;
-  const flagsMixed = [flags.loading, flags.error, flags.data !== null].filter(Boolean).length > 1;
-  const flagsBad = flagsWrong ? copy.wrong : flagsMixed ? copy.mixed : undefined;
-  const last = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (flagsBad && flagsBad !== last.current) setBad((n) => n + 1);
-    last.current = flagsBad;
-  }, [flagsBad, flags]);
-
-  const tap = (album: Album) => {
-    note(copy.tap(name(album)));
-    setFlags((s) => ({ ...s, loading: true, tab: album }));
-    setMachine({ state: "loading", album });
-    setFlights((fs) => [...fs, { id: ++seq.current, album, at: now + (wifi ? LATENCY[album] : 8), ok: wifi }]);
-  };
-
+  const tap = (album: Album) => dispatch({ type: "tap", album, wifi });
   const reset = () => {
-    setFlights([]);
-    setFlags(FRESH_FLAGS);
-    setMachine(FRESH_MACHINE);
-    setLog([]);
-    setBad(0);
+    dispatch({ type: "reset" });
     setWifi(true);
-    last.current = undefined;
   };
 
   return (
@@ -182,7 +129,7 @@ export function RaceWidget({ label }: { label?: string }) {
           {machine.state === "loading" && <span className="text-[var(--accent)]">{copy.loading}</span>}
           {machine.state === "error" && <span className="text-[var(--danger)]">{copy.error}</span>}
           {machine.state === "data" && machine.album && <Photos label={copy.photos(name(machine.album))} />}
-          <span className="mt-auto flex flex-wrap gap-1 pt-1 text-[10px] uppercase">
+          <span className="mt-auto flex flex-wrap gap-1 pt-1 text-xs uppercase">
             {(["idle", "loading", "data", "error"] as const).map((s) => (
               <span key={s} className={cn("border-2 px-1", s === machine.state ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--dark)] text-[var(--mid)]")}>{s}</span>
             ))}
@@ -194,9 +141,9 @@ export function RaceWidget({ label }: { label?: string }) {
         <span className="mb-1 uppercase tracking-wider text-[var(--mid)]">{copy.log}</span>
         <span role="log" aria-live="polite" className="flex min-h-24 flex-col gap-0.5">
           {log.map((l) => (
-            <span key={l.id} className={l.ignored ? "pl-4 text-[var(--accent)]" : "text-[var(--soft)]"}>
-              {l.ignored ? "↳ " : "› "}
-              {l.text}
+            <span key={l.id} className={l.event.kind === "ignored" ? "pl-4 text-[var(--accent)]" : "text-[var(--soft)]"}>
+              {l.event.kind === "ignored" ? "↳ " : "› "}
+              {line(l.event)}
             </span>
           ))}
         </span>

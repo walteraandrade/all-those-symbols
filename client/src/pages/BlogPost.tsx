@@ -103,7 +103,7 @@ function BlogPostContent() {
   }
 
   const chrome = CHROME[post.activeLang];
-  const hasTimeline = slug === "philosophy-really";
+  const hasTree = slug === "philosophy-really";
   const hasRail = headings.length > 0;
   const image = post.image;
   const imageSrcSet = image
@@ -235,7 +235,7 @@ function BlogPostContent() {
               )}
             </div>
           )}
-          {hasTimeline && (
+          {hasTree && (
             <div className="esc-floatrail">
               <ScienceTree content={content} />
             </div>

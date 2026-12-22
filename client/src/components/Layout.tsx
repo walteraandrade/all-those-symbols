@@ -5,6 +5,7 @@ import { cvUrl, projects, socialLinks } from "@/lib/data";
 import { slugify } from "@/lib/utils";
 import { Sprite, MARK, CUBE, POLY_PAL, POLY_PAL_ACCENT } from "@/components/escher/sprites";
 import { BackToTop } from "@/components/blog/BackToTop";
+import { BAYER, still } from "@/components/escher/pixels";
 
 interface LayoutProps {
   children: ReactNode;
@@ -96,7 +97,6 @@ function GemNav() {
   );
 }
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const CELL = 6;
 const FRAMES = 10;
 
@@ -114,7 +114,7 @@ function PageDissolve() {
     }
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || !ctx || still()) return;
     const w = Math.ceil(window.innerWidth / CELL);
     const h = Math.ceil(window.innerHeight / CELL);
     canvas.width = w;

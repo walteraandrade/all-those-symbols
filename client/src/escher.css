@@ -415,7 +415,7 @@
   width: max(var(--tread), calc(100% + 80px)); height: calc(100% + var(--riser) - 6px);
   background:
     linear-gradient(var(--tone, var(--bone)) 0 6px, var(--line) 6px 8px, transparent 8px),
-    repeating-linear-gradient(90deg, var(--ink-2) 0 6px, #1a1913 6px 12px);
+    repeating-linear-gradient(90deg, var(--ink-2) 0 6px, color-mix(in srgb, var(--ink-2), var(--ink)) 6px 12px);
   box-shadow: 8px 8px 0 var(--dark), 12px 14px 0 var(--shadow);
   clip-path: polygon(0 0, 100% 0, calc(100% + 8px) 8px, calc(100% + 8px) calc(100% + 14px), 8px calc(100% + 14px), 0 100%);
   transition: background 120ms var(--step);
@@ -511,10 +511,10 @@
   font-optical-sizing: auto;
 }
 .esc .blog-prose > * + * { margin-top: 1.5em; }
-@property --century-name-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --century-name-leaving-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
-.esc .blog-prose ::highlight(century-name) { background-color: var(--century-name-bg); }
-.esc .blog-prose ::highlight(century-name-leaving) { background-color: var(--century-name-leaving-bg); }
+@property --philosopher-name-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --philosopher-name-leaving-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.esc .blog-prose ::highlight(philosopher-name) { background-color: var(--philosopher-name-bg); }
+.esc .blog-prose ::highlight(philosopher-name-leaving) { background-color: var(--philosopher-name-leaving-bg); }
 .esc .blog-prose h2 {
   font-size: 1.75rem;
   line-height: 1.2;
@@ -622,13 +622,13 @@
   .esc-rail { display: contents; }
   .esc-rail .esc-toc-desktop { display: none; }
   .esc-toc-mobile { display: block; }
-  .esc-tlbar {
+  .esc-treebar {
     position: fixed; left: 0; right: 0; bottom: 0;
     border-width: 2px 0 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 80px;
   }
-  .esc-tlbar .esc-tree { max-height: 124px; }
-  .esc:has(.esc-tlbar.visible) .esc-totop { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
+  .esc-treebar .esc-tree { display: none; }
+  .esc:has(.esc-treebar.visible) .esc-totop { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
 }
 @media (max-width: 860px) {
   .esc-topnav nav { gap: 0 4px; }

@@ -1,13 +1,8 @@
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { WIDGET_BOX } from "./widgetBox";
-import { Btn, Lead } from "./widgetParts";
+import { Btn, Lead, Status } from "./widgetParts";
 import { cn } from "@/lib/utils";
-
-// A context window as a budget: every action costs what it usually costs, and
-// the bill is mostly files and tool output, not conversation. When it fills,
-// compaction squeezes the oldest part into a summary, and a one-line rule
-// buried in there does not survive. Pinned in a skill file, it does.
 
 type Kind = "system" | "rule" | "chat" | "file" | "tool" | "summary";
 type Chunk = { id: number; kind: Kind; k: number };
@@ -77,24 +72,26 @@ export function TokenBudgetWidget({ label }: { label?: string }) {
   const [chunks, setChunks] = useState<Chunk[]>(START);
   const [pinned, setPinned] = useState(false);
   const [spent, setSpent] = useState<Record<string, number>>({ chat: 0, other: 0 });
-  const [news, setNews] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [refused, setRefused] = useState<boolean | null>(null);
   const [next, setNext] = useState(2);
 
   const total = chunks.reduce((s, c) => s + c.k, 0);
-  const hasRule = pinned || chunks.some((c) => c.kind === "rule");
+  const hasRule = chunks.some((c) => c.kind === "rule");
 
   const act = (id: string) => {
-    const action = ACTIONS.find((a) => a.id === id)!;
-    let id2 = next;
-    let list = [...chunks, ...action.chunks.map(([kind, k]) => ({ id: id2++, kind, k }))];
+    const action = ACTIONS.find((a) => a.id === id);
+    if (!action) return;
+    let nextId = next;
+    let list = [...chunks, ...action.chunks.map(([kind, k]) => ({ id: nextId++, kind, k }))];
     const cost = action.chunks.reduce((s, [, k]) => s + k, 0);
     setSpent((s) => ({ ...s, [id === "chat" ? "chat" : "other"]: s[id === "chat" ? "chat" : "other"] + cost }));
-    setAnswer(null);
-    setNews(null);
+    setRefused(null);
+    setNotice(null);
     if (list.reduce((s, c) => s + c.k, 0) > WINDOW) {
-      const fixed = list.filter((c) => c.kind === "system");
-      const rest = list.filter((c) => c.kind !== "system");
+      const stays = (c: Chunk) => c.kind === "system" || (pinned && c.kind === "rule");
+      const fixed = list.filter(stays);
+      const rest = list.filter((c) => !stays(c));
       const restTotal = rest.reduce((s, c) => s + c.k, 0);
       let squeezed = 0;
       const old: Chunk[] = [];
@@ -104,25 +101,26 @@ export function TokenBudgetWidget({ label }: { label?: string }) {
         old.push(c);
       }
       const kept = !old.some((c) => c.kind === "rule");
-      list = [...fixed, { id: id2++, kind: "summary", k: 4 }, ...rest];
-      setNews(copy.compacted(squeezed, kept));
+      list = [...fixed, { id: nextId++, kind: "summary", k: 4 }, ...rest];
+      setNotice(copy.compacted(squeezed, kept));
     }
-    setNext(id2);
+    setNext(nextId);
     setChunks(list);
   };
 
   const pin = () => {
     setPinned(true);
-    setChunks((cs) => cs.filter((c) => c.kind !== "rule"));
-    setAnswer(null);
+    setChunks((cs) => [...cs.filter((c) => c.kind === "system"), { id: next, kind: "rule", k: 0.4 }, ...cs.filter((c) => c.kind !== "system" && c.kind !== "rule")]);
+    setNext((n) => n + 1);
+    setRefused(null);
   };
 
   const reset = () => {
     setChunks(START);
     setPinned(false);
     setSpent({ chat: 0, other: 0 });
-    setNews(null);
-    setAnswer(null);
+    setNotice(null);
+    setRefused(null);
   };
 
   const sum = spent.chat + spent.other;
@@ -135,10 +133,9 @@ export function TokenBudgetWidget({ label }: { label?: string }) {
       <span className="flex w-full flex-col gap-1">
         <span className="flex justify-between font-mono text-xs text-[var(--mid)]">
           <span>{copy.window}</span>
-          <span>{copy.used(total + (pinned ? 0.4 : 0))}</span>
+          <span>{copy.used(total)}</span>
         </span>
         <span role="img" aria-label={copy.used(total)} className="flex h-10 w-full overflow-hidden border-[3px] border-[var(--line)] bg-[var(--ink)]">
-          {pinned && <span className="h-full w-1.5 shrink-0 bg-[var(--accent)]" />}
           {chunks.map((c) => (
             <span
               key={c.id}
@@ -163,23 +160,22 @@ export function TokenBudgetWidget({ label }: { label?: string }) {
         ))}
       </span>
 
-      <span aria-live="polite" className="block min-h-[3rem] max-w-md text-center font-mono text-sm leading-snug text-[var(--soft)]">
-        {news ?? (sum > 0 ? copy.share(Math.round((spent.chat / sum) * 100)) : "")}
-      </span>
+      <Status>{notice ?? (sum > 0 ? copy.share(Math.round((spent.chat / sum) * 100)) : "")}</Status>
 
       <span className="flex flex-wrap justify-center gap-2">
-        <Btn cta active onClick={() => setAnswer(hasRule)}>{copy.ask}</Btn>
+        <Btn cta active onClick={() => setRefused(hasRule)}>{copy.ask}</Btn>
         {!pinned && <Btn onClick={pin}>{copy.pin}</Btn>}
       </span>
 
-      {answer !== null && (
-        <span
-          aria-live="polite"
-          className={cn("w-full border-[3px] p-3 text-center font-mono text-sm", answer ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--danger)] text-[var(--danger)]")}
-        >
-          {answer ? copy.no : copy.yes}
-        </span>
-      )}
+      <span aria-live="polite" className="block w-full empty:hidden">
+        {refused !== null && (
+          <span
+            className={cn("block border-[3px] p-3 text-center font-mono text-sm", refused ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--danger)] text-[var(--danger)]")}
+          >
+            {refused ? copy.no : copy.yes}
+          </span>
+        )}
+      </span>
 
       {sum > 0 && <Btn onClick={reset}>{copy.reset}</Btn>}
     </span>
