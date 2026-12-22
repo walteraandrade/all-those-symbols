@@ -52,11 +52,17 @@ follow the theme.
   padlock, hourglass, page, plinth), plus
   the staircase beside the home readings and the question mark on the
   featured essay.
-- `sprites.tsx`: `Sprite` plus the scenes. `WaterfallScene` (hero tribar with
-  water running the loop), `WheelScene` (a flume pouring onto a turning
-  wheel, with a splash where it lands), `NeckerScene` (flips every 3s; with
-  `flip`, also by click). Large art casts a `--shadow` shadow whose rim is
-  dithered.
+- `sprites.tsx`: `Sprite` plus the scenes. `WaterfallScene` (hero tribar
+  with water running the loop; the pointer swings it about its vertical
+  axis, the joint opens, the groove drains out of the open end, and it closes
+  and refills when let go), `WheelScene` (a flume pouring onto a turning
+  wheel over a stone trough, with spray, wet boards and drips), `NeckerScene`
+  (the lit face slides through the cube to the other reading; with `flip`,
+  also by click), `Construction` (each project model raised block by block
+  when it scrolls in or is pointed at) and `StairsScene` (a walker that
+  climbs the stairs and never comes down). Large art casts a `--shadow`
+  shadow whose rim is dithered. Motion steps frame by frame, never tweens,
+  and holds still under reduced motion.
 - Blog covers: `script/build-blog-images.ts` redraws each source photo on a
   240x135 grid snapped to the ink ramp plus verdigris.
 - Favicon set: `script/build-brand.ts` draws it from the same tribar.

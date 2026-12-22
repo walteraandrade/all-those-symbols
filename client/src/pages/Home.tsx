@@ -5,8 +5,7 @@ import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { localizePost } from "@/lib/blog/metadata";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { slugify } from "@/lib/utils";
-import { Sprite, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
-import { CONSTRUCTIONS, STAIRS_MAP } from "@/components/escher/constructions";
+import { Construction, Sprite, StairsScene, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
 import { KindLegend } from "@/components/escher/KindLegend";
 
 const FEATURED_TITLES = [
@@ -81,7 +80,7 @@ export default function Home() {
           {featured.map((p) => (
             <article key={p.title} className="esc-cell">
               <div className="cube">
-                <Sprite map={CONSTRUCTIONS[p.title] ?? (isOwn(p) ? CUBE : MARK)} palette={POLY_PAL} scale={3} />
+                <Construction title={p.title} fallback={isOwn(p) ? CUBE : MARK} />
               </div>
               <h3>{p.title}</h3>
               <p className="note">
@@ -115,7 +114,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <div className="art"><Sprite map={STAIRS_MAP} palette={POLY_PAL} scale={3} /></div>
+        <div className="art"><StairsScene /></div>
         </div>
         <p className="esc-more">
           <Link className="esc-link" href="/blog">All writings</Link>

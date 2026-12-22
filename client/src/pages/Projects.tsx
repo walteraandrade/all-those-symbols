@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { isOwn, projects, type Project } from "@/lib/data";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { slugify } from "@/lib/utils";
-import { Sprite, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
+import { Construction, Sprite, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
 import { CONSTRUCTIONS } from "@/components/escher/constructions";
 
 const FILTERS = ["TypeScript", "React", "Next.js", "NestJS", "PostgreSQL", "Python", "Go", "Rust", "Azure", "TUI"];
@@ -158,7 +158,7 @@ function Dossier({ p, picked }: { p: Project; picked: string }) {
   return (
     <article id={id} className={`esc-dossier ${picked === id ? "on" : ""}`} aria-labelledby={`${id}-h`}>
       <div className="art">
-        {art && <Sprite map={art} palette={POLY_PAL} scale={3} />}
+        {art && <Construction title={p.title} fallback={art} />}
       </div>
       <div className="main">
         <p className="esc-card-kicker kind">

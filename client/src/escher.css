@@ -259,7 +259,8 @@
   padding: 64px var(--pad);
 }
 .esc-hero .art { order: 2; }
-.esc-hero .art canvas { width: 340px; display: block; }
+.esc-hero .art canvas { width: 443px; display: block; margin-right: -100px; }
+.esc-fallart { touch-action: pan-y; cursor: ew-resize; }
 .esc-hero h1 { font-size: var(--fs-hero); line-height: 1; }
 .esc-hero h1 .accent { color: var(--accent); }
 .esc-hero .tagline { font-size: var(--fs-md); line-height: 1.6; color: var(--soft); margin-top: 24px; max-width: 46ch; }
@@ -629,7 +630,8 @@
   .esc-steps { --rise: 16px; }
   .esc-hero { min-height: 0; grid-template-columns: 1fr; gap: 32px; padding-top: 40px; padding-bottom: 72px; }
   .esc-hero .art { order: 0; }
-  .esc-hero .art { width: 216px; }
+  .esc-hero .art { width: 233px; }
+  .esc-hero .art canvas { width: 300px; max-width: none; margin: 0 0 0 -52px; }
   .esc-hero h1 br { display: none; }
   .esc { position: relative; }
   .esc-gemnav { position: absolute; right: 16px; }

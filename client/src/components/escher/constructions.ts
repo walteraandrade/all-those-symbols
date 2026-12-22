@@ -126,3 +126,43 @@ export const QUESTION_MAP = makeVoxels(QUESTION, 3);
 export const CONSTRUCTIONS: Record<string, PixelMap> = Object.fromEntries(
   Object.entries(MODELS).map(([title, voxels]) => [title, makeVoxels(voxels, CELL)]),
 );
+
+// The construction raised block by block: ground first, each block dropped
+// from two cells up. The last frame is the finished model.
+const LIFT = 2;
+const STEPS = 16;
+export function buildFrames(voxels: Voxel[], cell = CELL): PixelMap[] {
+  const order = [...voxels].sort((a, b) => a[2] - b[2] || a[0] + a[1] - (b[0] + b[1]));
+  const lands = order.map((_, i) => Math.floor((i * STEPS) / order.length) + LIFT);
+  const frame = [...voxels, ...voxels.map(([x, y, z, m]): Voxel => [x, y, z + LIFT, m])];
+  return Array.from({ length: STEPS + LIFT + 1 }, (_, f) =>
+    makeVoxels(
+      order.flatMap(([x, y, z, m], i): Voxel[] => (f < lands[i] - LIFT ? [] : [[x, y, z + Math.max(0, lands[i] - f), m]])),
+      cell,
+      frame,
+    ),
+  );
+}
+
+const builds = new Map<string, PixelMap[]>();
+export const constructionFrames = (title: string) => {
+  if (!MODELS[title]) return undefined;
+  if (!builds.has(title)) builds.set(title, buildFrames(MODELS[title]));
+  return builds.get(title);
+};
+
+// A walker that climbs the stairs forever: rests on each step, hops to the
+// next, and from the lit landing is back at the foot without ever going down.
+const hop: [number, number][] = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0.5], [-1, 1.5], [-2, 2]];
+const WALKER_PATH: [number, number][] = [0, 1, 2].flatMap((i) => hop.map(([dy, dz]): [number, number] => [(3 - i) * 2 + dy, i * 2 + 2 + dz]));
+const walker = (y: number, z: number): Voxel[] => [[1, y, z, 1], [1, y, z + 1, 1]];
+const STAIRS_FRAME = [...STAIRS, ...walker(0, 8)];
+// the walker is drawn over the stairs: nothing it passes stands in front of it
+const over = (base: PixelMap, top: PixelMap) => base.map((row, y) => [...row].map((ch, x) => (top[y][x] !== "." ? top[y][x] : ch)).join(""));
+const STAIRS_BASE = makeVoxels(STAIRS, 4, STAIRS_FRAME);
+const withWalker = ([y, z]: [number, number]) => over(STAIRS_BASE, makeVoxels(walker(y, z), 4, STAIRS_FRAME));
+export const STAIRS_FRAMES: PixelMap[] = [
+  ...WALKER_PATH.map(withWalker),
+  ...Array.from({ length: 5 }, () => withWalker([0, 8])),
+  STAIRS_BASE,
+];
