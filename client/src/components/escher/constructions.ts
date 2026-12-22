@@ -104,12 +104,6 @@ const MODELS: Record<string, Voxel[]> = {
   ],
 };
 
-// a staircase that climbs to a lit landing, for the essays
-const STAIRS: Voxel[] = [0, 1, 2, 3].flatMap((i) => [
-  ...box(0, (3 - i) * 2, 0, 3, (3 - i) * 2 + 2, i * 2 + 1),
-  ...box(0, (3 - i) * 2, i * 2 + 1, 3, (3 - i) * 2 + 2, i * 2 + 2, i === 3 ? 1 : 0),
-]);
-
 // a question mark, extruded, for "Philosophy, really?"
 const QUESTION: Voxel[] = [
   ...box(1, 0, 9, 5, 2, 10),
@@ -120,9 +114,35 @@ const QUESTION: Voxel[] = [
   ...box(3, 0, 0, 4, 2, 1, 1),
 ];
 
-export const STAIRS_MAP = makeVoxels(STAIRS, 4);
 export const QUESTION_MAP = makeVoxels(QUESTION, 3);
 
 export const CONSTRUCTIONS: Record<string, PixelMap> = Object.fromEntries(
   Object.entries(MODELS).map(([title, voxels]) => [title, makeVoxels(voxels, CELL)]),
 );
+
+// The construction raised block by block: ground first, each block dropped
+// from two cells up. The last frame is the finished model.
+const LIFT = 2;
+const STEPS = 16;
+export function buildFrames(voxels: Voxel[]): PixelMap[] {
+  const order = [...voxels].sort((a, b) => a[2] - b[2] || a[0] + a[1] - (b[0] + b[1]));
+  const lands = order.map((_, i) => Math.floor((i * STEPS) / order.length) + LIFT);
+  const frame = [...voxels, ...voxels.map(([x, y, z, m]): Voxel => [x, y, z + LIFT, m])];
+  return Array.from({ length: STEPS + LIFT + 1 }, (_, f) =>
+    makeVoxels(
+      order.flatMap(([x, y, z, m], i): Voxel[] => (f < lands[i] - LIFT ? [] : [[x, y, z + Math.max(0, lands[i] - f), m]])),
+      CELL,
+      frame,
+    ),
+  );
+}
+
+const builds = new Map<string, PixelMap[]>();
+export const constructionFrames = (title: string) => {
+  if (!MODELS[title]) return undefined;
+  if (!builds.has(title)) builds.set(title, buildFrames(MODELS[title]));
+  return builds.get(title);
+};
+
+// the figure that climbs the essays' staircase
+export const WALKER_MAP = makeVoxels([[0, 0, 0, 1], [0, 0, 1, 1]], 4);

@@ -34,9 +34,19 @@ const fillPoly = (g: string[][], poly: Pt[], paint: (x: number, y: number) => vo
 // With `channel`, a groove W runs down the middle of the vertical bar's wall
 // and back along the tops of the two slanted bars. `flow` gives each groove
 // cell its distance (in voxels) along that closed loop, for animating water.
-export function makePenrose(len: number, thick: number, cell: number, channel: boolean, shadow = 0) {
-  const P = (x: number, y: number, z: number): Pt => [(x - y) * cell, ((x + y) * cell) / 2 - z * cell];
+// `turn` swings the tribar about its vertical axis (radians). At 0 the gap
+// between the two loose ends lines up with the eye and the loop closes; any
+// other angle opens it. `room` lists the turns the canvas must fit, so
+// every turn of one model shares one frame.
+export function makePenrose(len: number, thick: number, cell: number, channel: boolean, shadow = 0, turn = 0, room: number[] = []) {
   const span = len + thick;
+  const c = (len + thick) / 2;
+  const view = (t: number) => (x: number, y: number, z: number): Pt => {
+    const rx = c + (x - c) * Math.cos(t) - (y - c) * Math.sin(t);
+    const ry = c + (x - c) * Math.sin(t) + (y - c) * Math.cos(t);
+    return [(rx - ry) * cell, ((rx + ry) * cell) / 2 - z * cell];
+  };
+  const P = view(turn);
   const bars: { p: V; groove: number }[][] = [[], [], []];
   const mid = Math.floor(thick / 2);
   for (let i = 0; i < span; i++) {
@@ -53,7 +63,10 @@ export function makePenrose(len: number, thick: number, cell: number, channel: b
       }
     }
   }
-  const depth = (c: { p: V }) => c.p[0] + c.p[1] + c.p[2];
+  const depth = ({ p: [x, y, z] }: { p: V }) => {
+    const [, sy] = P(x, y, 0);
+    return (2 * sy) / cell + z;
+  };
   bars.forEach((bar) => bar.sort((p, q) => depth(p) - depth(q)));
   const order = [...bars[2], ...bars[0], ...bars[1]];
 
@@ -70,10 +83,10 @@ export function makePenrose(len: number, thick: number, cell: number, channel: b
   }
   const shade = [...ground.values()];
 
-  const corners = [
-    ...order.flatMap(({ p: [x, y, z] }) => [P(x, y + 1, z), P(x + 1, y, z), P(x, y, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z + 1), P(x + 1, y, z + 1)]),
-    ...shade.flatMap(([x, y]) => [P(x, y, 0), P(x + 1, y, 0), P(x, y + 1, 0), P(x + 1, y + 1, 0)]),
-  ];
+  const corners = [0, ...room].map(view).flatMap((Q) => [
+    ...order.flatMap(({ p: [x, y, z] }) => [Q(x, y + 1, z), Q(x + 1, y, z), Q(x, y, z + 1), Q(x + 1, y + 1, z), Q(x, y + 1, z + 1), Q(x + 1, y, z + 1)]),
+    ...shade.flatMap(([x, y]) => [Q(x, y, 0), Q(x + 1, y, 0), Q(x, y + 1, 0), Q(x + 1, y + 1, 0)]),
+  ]);
   const minX = Math.min(...corners.map((p) => p[0]));
   const minY = Math.min(...corners.map((p) => p[1]));
   const w = Math.ceil(Math.max(...corners.map((p) => p[0])) - minX);
@@ -104,7 +117,11 @@ export function makePenrose(len: number, thick: number, cell: number, channel: b
       });
     }
   }
-  return { map: g.map((r) => r.join("")), flow, loop: 3 * span };
+  // where the loop runs out when it is open: the far end of the x bar,
+  // over the ground beneath it
+  const lip = at(0.5, thick + 0.25, thick);
+  const foot = at(0.5, thick + 0.25, 0);
+  return { map: g.map((r) => r.join("")), flow, loop: 3 * span, spill: { x: Math.round(lip[0]), top: Math.round(lip[1]), ground: Math.round(foot[1]) } };
 }
 
 // Quarter turn counter-clockwise: the isometric tribar stood on its base.
@@ -147,11 +164,12 @@ const line = (g: string[][], x0: number, y0: number, x1: number, y1: number, ch:
 };
 
 // A Necker cube: all twelve edges, so it has no single reading. `front`
-// picks which square reads as nearer: its face is filled (F) and its edges
-// drawn light (A); the other square's edges go mid (M), and where they
-// cross the filled face they stay visible as H. Swap it and the
-// cube turns inside out without a pixel of the outline moving.
-export function makeNecker(size: number, depth: number, front: 0 | 1, weight = 1): PixelMap {
+// picks which square reads as nearer: 0 the lower left, 1 the upper right.
+// Its face is filled (F) and its edges drawn light (A); the other edges go
+// mid (M), and where they cross the filled face they stay visible as H.
+// Between 0 and 1 the lit face is a slice travelling through the cube, so
+// the reading can be seen changing sides.
+export function makeNecker(size: number, depth: number, front: number, weight = 1): PixelMap {
   const w = size + depth + weight;
   const h = size + depth + weight;
   const g: string[][] = Array.from({ length: h }, () => Array(w).fill("."));
@@ -159,8 +177,8 @@ export function makeNecker(size: number, depth: number, front: 0 | 1, weight = 1
     { x: 0, y: depth },
     { x: depth, y: 0 },
   ];
-  const near = sq[front];
-  const far = sq[1 - front];
+  const step = Math.round(front * depth);
+  const near = { x: step, y: depth - step };
   for (let y = near.y + 1; y < near.y + size; y++) {
     for (let x = near.x + 1; x < near.x + size; x++) g[y][x] = "F";
   }
@@ -173,9 +191,9 @@ export function makeNecker(size: number, depth: number, front: 0 | 1, weight = 1
     stroke(s.x + size, s.y + size, s.x, s.y + size, ch);
     stroke(s.x, s.y + size, s.x, s.y, ch);
   };
-  square(far, "M");
+  sq.forEach((s) => square(s, "M"));
   for (const [dx, dy] of [[0, 0], [size, 0], [0, size], [size, size]]) {
-    stroke(far.x + dx, far.y + dy, near.x + dx, near.y + dy, "M");
+    stroke(sq[1].x + dx, sq[1].y + dy, sq[0].x + dx, sq[0].y + dy, "M");
   }
   square(near, "A");
   return g.map((r) => r.join(""));
@@ -230,9 +248,10 @@ export function makeWheel(radius: number, turn: number): PixelMap {
 // Stone voxels take T/L/R, accent voxels X/Y/Z (top, y+ wall, x+ wall).
 export type Voxel = [number, number, number, 0 | 1];
 
-export function makeVoxels(voxels: Voxel[], cell: number): PixelMap {
+// `frame` sizes the canvas from another set, so frames of one animation line up.
+export function makeVoxels(voxels: Voxel[], cell: number, frame: Voxel[] = voxels): PixelMap {
   const P = (x: number, y: number, z: number): Pt => [(x - y) * cell, ((x + y) * cell) / 2 - z * cell];
-  const corners = voxels.flatMap(([x, y, z]) => [P(x, y + 1, z), P(x + 1, y, z), P(x, y, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z + 1), P(x + 1, y, z + 1)]);
+  const corners = frame.flatMap(([x, y, z]) => [P(x, y + 1, z), P(x + 1, y, z), P(x, y, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z + 1), P(x + 1, y, z + 1)]);
   const minX = Math.min(...corners.map((p) => p[0]));
   const minY = Math.min(...corners.map((p) => p[1]));
   const w = Math.ceil(Math.max(...corners.map((p) => p[0])) - minX);

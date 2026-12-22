@@ -31,13 +31,13 @@ Sprite shading is three tones: bone tops, mid y+ walls, dark x+ walls.
 | Use | Font |
 |-----|------|
 | Headings / brand / buttons / card leads | League Spartan (600-800) |
-| Sentences: essays, bio, project and post descriptions | Literata |
+| Sentences: essays, bio, project and post descriptions | Inter |
 | Labels: nav, tags, metadata, taglines, code | JetBrains Mono |
 
-Serif for sentences, mono for labels. All three are self-hosted and preloaded.
+Sans for sentences (never a serif), mono for labels. All three are self-hosted and preloaded.
 Sizes come from one scale, in rem: `--fs-xs` 13, `--fs-sm` 15, `--fs-base` 16,
 `--fs-md` 17, `--fs-lg` 20, then fluid `--fs-h2`, `--fs-h1`, `--fs-hero`.
-Essay prose is 18px Literata at 1.75. Nothing under 12px.
+Essay prose is 18px Inter at 1.75. Nothing under 12px.
 
 ## Pixel art
 All art is generated from code, rendered to canvas at 1px per cell and
@@ -52,18 +52,28 @@ follow the theme.
   padlock, hourglass, page, plinth), plus
   the staircase beside the home readings and the question mark on the
   featured essay.
-- `sprites.tsx`: `Sprite` plus the scenes. `WaterfallScene` (hero tribar with
-  water running the loop), `WheelScene` (a flume pouring onto a turning
-  wheel, with a splash where it lands), `NeckerScene` (flips every 3s; with
-  `flip`, also by click). Large art casts a `--shadow` shadow whose rim is
-  dithered.
+- `sprites.tsx`: `Sprite` plus the scenes. `WaterfallScene` (hero tribar
+  with water running the loop; the pointer swings it about its vertical
+  axis, the joint opens, the groove drains out of the open end, and it closes
+  and refills when let go), `WheelScene` (a flume pouring onto a turning
+  wheel over a stone trough, with spray, wet boards and drips), `NeckerScene`
+  (the lit face slides through the cube to the other reading; with `flip`,
+  also by click), `Construction` (each project model raised block by block
+  when it scrolls in or is pointed at) and `StairWalker` (the figure on the
+  essays' staircase: the essay links are the steps, it climbs on its own and
+  hops to the one pointed at).
+- `TumblingBlocks.tsx`: the hero's plane of cubes. The pointer leaves a
+  verdigris wake, a click sends a ring across it; fades out on a Bayer dither.
+- Page changes dissolve through an ordered dither (`PageDissolve` in Layout). Large art casts a `--shadow`
+  shadow whose rim is dithered. Motion steps frame by frame, never tweens,
+  and holds still under reduced motion.
 - Blog covers: `script/build-blog-images.ts` redraws each source photo on a
   240x135 grid snapped to the ink ramp plus verdigris.
 - Favicon set: `script/build-brand.ts` draws it from the same tribar.
 
 ## Motion
-- Sprite animation steps at 8fps (water, wheel) or every 3s (Necker), pauses
-  offscreen, and holds frame 0 under reduced motion.
+- Sprite animation steps at 12fps (tribar, wheel, Necker slide), pauses
+  offscreen, and holds a still frame under reduced motion.
 - Stepped CSS transitions on hover and focus. The spinner and gem menu animate
   only under `prefers-reduced-motion: no-preference`.
 

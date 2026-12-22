@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "wouter";
 import { isOwn, projects } from "@/lib/data";
 import { blogPosts } from "@/lib/blog/metadata";
@@ -5,9 +6,9 @@ import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { localizePost } from "@/lib/blog/metadata";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { slugify } from "@/lib/utils";
-import { Sprite, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
-import { CONSTRUCTIONS, STAIRS_MAP } from "@/components/escher/constructions";
+import { Construction, Sprite, StairWalker, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
 import { KindLegend } from "@/components/escher/KindLegend";
+import { TumblingBlocks } from "@/components/escher/TumblingBlocks";
 
 const FEATURED_TITLES = [
   "SmartHow Workspace Agent",
@@ -30,10 +31,12 @@ export default function Home() {
     .filter((p): p is (typeof projects)[number] => Boolean(p));
   const { lang } = useLanguage();
   const readings = blogPosts.slice(0, 4).map((p) => localizePost(p, lang));
+  const stairs = useRef<HTMLDivElement>(null);
 
   return (
     <div>
       <section className="esc-hero">
+        <TumblingBlocks />
         <div className="art"><WaterfallScene /></div>
         <div className="copy">
         <h1>
@@ -81,7 +84,7 @@ export default function Home() {
           {featured.map((p) => (
             <article key={p.title} className="esc-cell">
               <div className="cube">
-                <Sprite map={CONSTRUCTIONS[p.title] ?? (isOwn(p) ? CUBE : MARK)} palette={POLY_PAL} scale={3} />
+                <Construction title={p.title} fallback={isOwn(p) ? CUBE : MARK} />
               </div>
               <h3>{p.title}</h3>
               <p className="note">
@@ -100,7 +103,7 @@ export default function Home() {
       <section className="esc-section" aria-labelledby="home-read-h">
         <h2 id="home-read-h" className="esc-h2">Ascending readings</h2>
         <p className="esc-sub">Essays on film, logic and the work in between.</p>
-        <div className="esc-readings">
+        <div className="esc-readings" ref={stairs}>
         <ul className="esc-steps">
           {readings.map((post, i) => (
             <li key={post.slug}>
@@ -115,7 +118,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <div className="art"><Sprite map={STAIRS_MAP} palette={POLY_PAL} scale={3} /></div>
+        <StairWalker list={stairs} />
         </div>
         <p className="esc-more">
           <Link className="esc-link" href="/blog">All writings</Link>

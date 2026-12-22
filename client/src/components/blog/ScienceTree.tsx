@@ -4,16 +4,15 @@ import { cn } from "@/lib/utils";
 
 const READ_LINE = 0.6;
 const PROSE = ".blog-prose";
-const HIGHLIGHT = "century-name";
-const LEAVING_HIGHLIGHT = "century-name-leaving";
+const HIGHLIGHT = "philosopher-name";
+const LEAVING_HIGHLIGHT = "philosopher-name-leaving";
 const HIGHLIGHT_FADE_MS = 450;
 
-const CENTURIES = [-4, -3, -2, -1, ...Array.from({ length: 21 }, (_, i) => i + 1)];
+type Branch = { y: number; side: -1 | 0 | 1; en: string[]; pt: string[] };
 
-const STOPS = [
+const STOPS: { branch: Branch; en: { phrase: string; label: string; brief: string }; pt: { phrase: string; label: string; brief: string } }[] = [
   {
-    from: -4,
-    to: -4,
+    branch: { y: 140, side: -1, en: ["physics", "biology", "logic"], pt: ["física", "biologia", "lógica"] },
     en: {
       phrase: "Aristotle (4th century BC)",
       label: "4th century BC",
@@ -26,8 +25,7 @@ const STOPS = [
     },
   },
   {
-    from: 16,
-    to: 17,
+    branch: { y: 120, side: 1, en: ["science"], pt: ["ciência"] },
     en: {
       phrase: "Francis Bacon (16th–17th centuries)",
       label: "16th–17th centuries",
@@ -40,8 +38,7 @@ const STOPS = [
     },
   },
   {
-    from: 17,
-    to: 18,
+    branch: { y: 100, side: -1, en: ["calculus"], pt: ["cálculo"] },
     en: {
       phrase: "Leibniz (17th–18th centuries)",
       label: "17th–18th centuries",
@@ -54,8 +51,7 @@ const STOPS = [
     },
   },
   {
-    from: 19,
-    to: 20,
+    branch: { y: 80, side: 1, en: ["formal logic"], pt: ["lógica formal"] },
     en: {
       phrase: "Frege (19th–20th centuries)",
       label: "19th–20th centuries",
@@ -68,8 +64,7 @@ const STOPS = [
     },
   },
   {
-    from: 19,
-    to: 19,
+    branch: { y: 60, side: -1, en: ["algebra"], pt: ["álgebra"] },
     en: {
       phrase: "Boole (19th century)",
       label: "19th century",
@@ -82,8 +77,7 @@ const STOPS = [
     },
   },
   {
-    from: 20,
-    to: 21,
+    branch: { y: 30, side: 0, en: ["computing"], pt: ["computação"] },
     en: {
       phrase: "Claude Shannon",
       label: "20th–21st centuries",
@@ -98,8 +92,8 @@ const STOPS = [
 ];
 
 const COPY = {
-  en: { end: "So, yes, Computer Science", oldest: "4 BC", now: "now" },
-  pt: { end: "Então, sim, a Ciência da Computação", oldest: "IV a.C.", now: "hoje" },
+  en: { end: "So, yes, Computer Science", root: "philosophy" },
+  pt: { end: "Então, sim, a Ciência da Computação", root: "filosofia" },
 };
 
 const fadeColor = (root: Element, property: string, from: string, to: string) =>
@@ -124,7 +118,7 @@ const findPhrase = (root: Element, phrase: string) => {
   return null;
 };
 
-export function CenturyTimeline({ content }: { content: string }) {
+export function ScienceTree({ content }: { content: string }) {
   const { lang } = useLanguage();
   const [view, setView] = useState({ index: 0, visible: false });
   const ranges = useRef<(Range | null)[]>([]);
@@ -138,7 +132,7 @@ export function CenturyTimeline({ content }: { content: string }) {
     if (import.meta.env.DEV) {
       [COPY[lang].end, ...STOPS.map((stop) => stop[lang].phrase)]
         .filter((phrase) => !findPhrase(root, phrase))
-        .forEach((phrase) => console.warn(`CenturyTimeline: phrase not found in post: "${phrase}"`));
+        .forEach((phrase) => console.warn(`ScienceTree: phrase not found in post: "${phrase}"`));
     }
 
     if (!end) return;
@@ -180,14 +174,14 @@ export function CenturyTimeline({ content }: { content: string }) {
     if (!range || !root || !("highlights" in CSS)) return;
 
     CSS.highlights.set(HIGHLIGHT, new Highlight(range));
-    fadeColor(root, "--century-name-bg", "transparent", "var(--accent-dark)");
+    fadeColor(root, "--philosopher-name-bg", "transparent", "var(--accent-dark)");
 
     return () => {
       const leaving = new Highlight(range);
-      const currentColor = getComputedStyle(root).getPropertyValue("--century-name-bg");
+      const currentColor = getComputedStyle(root).getPropertyValue("--philosopher-name-bg");
       CSS.highlights.delete(HIGHLIGHT);
       CSS.highlights.set(LEAVING_HIGHLIGHT, leaving);
-      fadeColor(root, "--century-name-leaving-bg", currentColor, "transparent").onfinish = () => {
+      fadeColor(root, "--philosopher-name-leaving-bg", currentColor, "transparent").onfinish = () => {
         if (CSS.highlights.get(LEAVING_HIGHLIGHT) === leaving) CSS.highlights.delete(LEAVING_HIGHLIGHT);
       };
     };
@@ -195,8 +189,6 @@ export function CenturyTimeline({ content }: { content: string }) {
 
   const stop = STOPS[view.index];
   const { label, brief } = stop[lang];
-  const isLit = (century: number) => century >= stop.from && century <= stop.to;
-  const isMajor = (century: number) => century === -4 || century === 1 || century % 5 === 0 || century === 21;
 
   return (
     <aside
@@ -204,31 +196,44 @@ export function CenturyTimeline({ content }: { content: string }) {
       className={cn(
         "z-40 border-2 border-[var(--accent)] bg-[var(--ink-2)] px-3 py-2.5 font-mono lg:mt-6",
         "pointer-events-none transition-[opacity,visibility] duration-[180ms] ease-[steps(3)]",
-        "esc-tlbar",
+        "esc-treebar",
         view.visible ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
       <strong className="block font-['League_Spartan',sans-serif] text-base leading-tight font-bold text-[var(--bone)]">
         {label}
       </strong>
-      <span aria-hidden="true" className="mt-2 grid h-2.5 grid-cols-[repeat(25,1fr)] items-end gap-px">
-        {CENTURIES.map((century) => (
-          <span
-            key={century}
-            className={cn(
-              isLit(century)
-                ? "h-2.5 bg-[var(--accent)]"
-                : isMajor(century)
-                  ? "h-[7px] bg-[var(--mid)]"
-                  : "h-[5px] bg-[var(--dark)]",
-            )}
-          />
-        ))}
-      </span>
-      <span aria-hidden="true" className="mt-0.5 flex justify-between text-[0.75rem] text-[var(--mid)]">
-        <span>{COPY[lang].oldest}</span>
-        <span>{COPY[lang].now}</span>
-      </span>
+      <svg viewBox="0 0 228 172" aria-hidden="true" className="esc-tree mt-1 block w-full" shapeRendering="crispEdges">
+        <rect x={112} y={30} width={4} height={122} fill="var(--mid)" />
+        <rect x={90} y={150} width={48} height={4} fill="var(--mid)" />
+        <text x={114} y={168} textAnchor="middle" fontSize={12} fontFamily="var(--mono)" fill="var(--soft)">{COPY[lang].root}</text>
+        {STOPS.slice(0, view.index + 1).map(({ branch: br }, i) => {
+          const now = i === view.index;
+          const c = now ? "var(--accent)" : "var(--line)";
+          const t = now ? "var(--accent-hi)" : "var(--soft)";
+          const leaves = br[lang];
+          if (br.side === 0) {
+            return (
+              <g key={i}>
+                <rect x={104} y={br.y - 4} width={20} height={4} fill={c} />
+                <rect x={108} y={br.y - 8} width={12} height={4} fill={c} />
+                <text x={114} y={br.y - 12} textAnchor="middle" fontSize={12} fontFamily="var(--mono)" fill={t}>{leaves[0]}</text>
+              </g>
+            );
+          }
+          const left = br.side < 0;
+          const x0 = left ? 96 : 116;
+          return (
+            <g key={i}>
+              <rect x={x0} y={br.y} width={16} height={3} fill={c} />
+              <rect x={left ? x0 : x0 + 13} y={br.y - 6} width={3} height={6} fill={c} />
+              {leaves.map((leaf, k) => (
+                <text key={leaf} x={left ? 92 : 136} y={br.y + 4 - (leaves.length - 1 - k) * 13} textAnchor={left ? "end" : "start"} fontSize={12} fontFamily="var(--mono)" fill={t}>{leaf}</text>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
       <p className="mt-1.5 text-xs leading-snug text-[var(--bone)]">{brief}</p>
     </aside>
   );

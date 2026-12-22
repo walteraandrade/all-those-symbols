@@ -9,7 +9,7 @@ import { PostLanguage, useLanguage } from "@/contexts/LanguageContext";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { BlogContent } from "@/components/blog/BlogContent";
-import { CenturyTimeline } from "@/components/blog/CenturyTimeline";
+import { ScienceTree } from "@/components/blog/ScienceTree";
 import { LanguageToggle } from "@/components/blog/LanguageToggle";
 import NotFound from "@/pages/not-found";
 
@@ -103,7 +103,7 @@ function BlogPostContent() {
   }
 
   const chrome = CHROME[post.activeLang];
-  const hasTimeline = slug === "philosophy-really";
+  const hasTree = slug === "philosophy-really";
   const hasRail = headings.length > 0;
   const image = post.image;
   const imageSrcSet = image
@@ -235,9 +235,9 @@ function BlogPostContent() {
               )}
             </div>
           )}
-          {hasTimeline && (
+          {hasTree && (
             <div className="esc-floatrail">
-              <CenturyTimeline content={content} />
+              <ScienceTree content={content} />
             </div>
           )}
         </div>

@@ -258,8 +258,12 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: center;
   padding: 64px var(--pad);
 }
+.esc-hero { position: relative; overflow: hidden; isolation: isolate; }
+.esc-hero > .art, .esc-hero > .copy { position: relative; z-index: 1; }
+.esc-blocks { position: absolute; top: 0; left: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
 .esc-hero .art { order: 2; }
-.esc-hero .art canvas { width: 340px; display: block; }
+.esc-hero .art canvas { width: 554px; display: block; margin: 0 -100px 0 -60px; }
+.esc-fallart { touch-action: pan-y; cursor: ew-resize; }
 .esc-hero h1 { font-size: var(--fs-hero); line-height: 1; }
 .esc-hero h1 .accent { color: var(--accent); }
 .esc-hero .tagline { font-size: var(--fs-md); line-height: 1.6; color: var(--soft); margin-top: 24px; max-width: 46ch; }
@@ -395,19 +399,32 @@
 .esc-postnav { display: flex; gap: 16px; margin-top: 64px; padding-top: 32px; border-top: 3px solid var(--dark); }
 .esc-postnav > * { flex: 1; min-width: 0; }
 
-/* stepped essay links, with the staircase they climb */
-.esc-readings { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: end; }
-.esc-readings .art { padding-right: 24px; }
-.esc-steps { list-style: none; --rise: 48px; }
+/* the essays are the steps of a staircase: each link stands on a tread,
+   the riser under it runs down behind the step below */
+.esc-readings { position: relative; padding-bottom: 40px; overflow-x: clip; }
+.esc-steps { list-style: none; --rise: 56px; --riser: 30px; --tread: 880px; }
+.esc-steps li + li { margin-top: calc(var(--riser) - 6px); }
 .esc-steplink {
-  display: block; width: fit-content;
-  margin-left: calc(var(--i) * var(--rise)); margin-bottom: 4px; padding: 10px 16px;
+  position: relative; z-index: 1; display: block; width: fit-content; max-width: calc(100% - var(--i) * var(--rise) - 56px);
+  margin-left: calc(var(--i) * var(--rise)); padding: 10px 16px 8px;
   color: var(--bone); text-decoration: none; font-size: var(--fs-md);
-  border-bottom: 3px solid var(--dark);
-  transition: color 120ms var(--step), border-color 120ms var(--step);
+  transition: color 120ms var(--step);
 }
-.esc-steplink:hover, .esc-steplink:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+.esc-steplink::after {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 100%;
+  width: max(var(--tread), calc(100% + 80px)); height: calc(100% + var(--riser) - 6px);
+  background:
+    linear-gradient(var(--tone, var(--bone)) 0 6px, var(--line) 6px 8px, transparent 8px),
+    repeating-linear-gradient(90deg, var(--ink-2) 0 6px, color-mix(in srgb, var(--ink-2), var(--ink)) 6px 12px);
+  box-shadow: 8px 8px 0 var(--dark), 12px 14px 0 var(--shadow);
+  clip-path: polygon(0 0, 100% 0, calc(100% + 8px) 8px, calc(100% + 8px) calc(100% + 14px), 8px calc(100% + 14px), 0 100%);
+  transition: background 120ms var(--step);
+}
+.esc-steplink:hover, .esc-steplink:focus-visible { color: var(--accent); --tone: var(--accent); }
 .esc-steplink .esc-lang { margin-left: 12px; font-size: var(--fs-xs); vertical-align: 2px; }
+.esc-dissolve { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; image-rendering: pixelated; }
+.esc-walker { position: absolute; top: 0; left: 0; z-index: 2; opacity: 0; pointer-events: none; transition: opacity 200ms steps(3, end); }
+.esc-walker canvas { display: block; }
 
 /* experience timeline */
 .esc-xp { display: flex; flex-direction: column; gap: 16px; }
@@ -494,10 +511,10 @@
   font-optical-sizing: auto;
 }
 .esc .blog-prose > * + * { margin-top: 1.5em; }
-@property --century-name-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --century-name-leaving-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
-.esc .blog-prose ::highlight(century-name) { background-color: var(--century-name-bg); }
-.esc .blog-prose ::highlight(century-name-leaving) { background-color: var(--century-name-leaving-bg); }
+@property --philosopher-name-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --philosopher-name-leaving-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.esc .blog-prose ::highlight(philosopher-name) { background-color: var(--philosopher-name-bg); }
+.esc .blog-prose ::highlight(philosopher-name-leaving) { background-color: var(--philosopher-name-leaving-bg); }
 .esc .blog-prose h2 {
   font-size: 1.75rem;
   line-height: 1.2;
@@ -596,6 +613,8 @@
   @keyframes escGemIn { from { transform: translateY(14px); opacity: 0; } }
   .esc-projcard.on, .esc-dossier.on { animation: escFlash 900ms steps(3, end) 2; }
   @keyframes escFlash { 50% { border-color: var(--dark); } }
+  .esc-march { animation: escMarch 600ms steps(4, end) infinite; }
+  @keyframes escMarch { to { stroke-dashoffset: -20; } }
 }
 
 @media (max-width: 1023px) {
@@ -603,12 +622,13 @@
   .esc-rail { display: contents; }
   .esc-rail .esc-toc-desktop { display: none; }
   .esc-toc-mobile { display: block; }
-  .esc-tlbar {
+  .esc-treebar {
     position: fixed; left: 0; right: 0; bottom: 0;
     border-width: 2px 0 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 80px;
   }
-  .esc:has(.esc-tlbar.visible) .esc-totop { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
+  .esc-treebar .esc-tree { display: none; }
+  .esc:has(.esc-treebar.visible) .esc-totop { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
 }
 @media (max-width: 860px) {
   .esc-topnav nav { gap: 0 4px; }
@@ -626,10 +646,11 @@
   .esc-page { padding-top: 40px; padding-bottom: 72px; }
   .esc-section { padding-bottom: 72px; }
   .esc-block { margin-bottom: 56px; }
-  .esc-steps { --rise: 16px; }
+  .esc-steps { --rise: 16px; --tread: 0px; }
   .esc-hero { min-height: 0; grid-template-columns: 1fr; gap: 32px; padding-top: 40px; padding-bottom: 72px; }
   .esc-hero .art { order: 0; }
-  .esc-hero .art { width: 216px; }
+  .esc-hero .art { width: 233px; }
+  .esc-hero .art canvas { width: 300px; max-width: none; margin: 0 0 0 -52px; }
   .esc-hero h1 br { display: none; }
   .esc { position: relative; }
   .esc-gemnav { position: absolute; right: 16px; }
@@ -649,7 +670,6 @@
   .esc-tagrow.scroll > * { flex: none; }
   .esc-tagrow.scroll { mask-image: linear-gradient(to right, #000 82%, transparent); }
   .esc-readings { grid-template-columns: 1fr; }
-  .esc-readings .art { display: none; }
   .esc-topnav { flex-wrap: nowrap; gap: 0 8px; }
   .esc-topnav nav { flex-wrap: nowrap; gap: 0; }
   .esc-topnav nav a { padding: 0 5px; min-width: 0; }

@@ -1,23 +1,24 @@
 import { MotionConfig } from "framer-motion";
-import { AiBugLadder } from "./AiBugLadder";
-import { BlackSwanWidget } from "./BlackSwanWidget";
-import { CertaintyMethod } from "./CertaintyMethod";
-import { ContextWindowWidget } from "./ContextWindowWidget";
-import { IfThenSlider } from "./IfThenSlider";
-import { LogicCircuitWidget } from "./LogicCircuitWidget";
-import { StateMachineWidget } from "./StateMachineWidget";
+import { CartFlowWidget } from "./CartFlowWidget";
+import { EuclidProof } from "./EuclidProof";
+import { ShannonBench } from "./ShannonBench";
+import { RaceWidget } from "./RaceWidget";
+import { TokenBudgetWidget } from "./TokenBudgetWidget";
+import { TwoFourSixWidget } from "./TwoFourSixWidget";
+import { ValidityWidget } from "./ValidityWidget";
+import type { WidgetKey } from "./widgetKeys";
 
-const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = {
-  "#if-then": IfThenSlider,
-  "#state-machine": StateMachineWidget,
-  "#logic-circuit": LogicCircuitWidget,
-  "#certainty-method": CertaintyMethod,
-  "#context-window": ContextWindowWidget,
-  "#ai-bug-ladder": AiBugLadder,
-  "#black-swan": BlackSwanWidget,
+const widgets: Record<WidgetKey, (props: { label?: string }) => React.ReactNode> = {
+  "#validity": ValidityWidget,
+  "#request-race": RaceWidget,
+  "#shannon": ShannonBench,
+  "#euclid": EuclidProof,
+  "#token-budget": TokenBudgetWidget,
+  "#cart-flow": CartFlowWidget,
+  "#two-four-six": TwoFourSixWidget,
 };
 
-export default function Widget({ src, label }: { src: string; label?: string }) {
+export default function Widget({ src, label }: { src: WidgetKey; label?: string }) {
   const Component = widgets[src];
   return (
     <MotionConfig reducedMotion="user">

@@ -51,7 +51,7 @@ Personally, I believe that to suffer is a nonnegotiable part of experience. We'r
 
 A simple example makes it clearer: for centuries, Europeans observed only white swans. From that, they concluded that all swans were white. Well, if all swans are white, the swans we observe must be white. And they were, until Europeans reached Australia and found black swans.
 
-![Interactive widget: observing white swans one by one never proves that all swans are white, the argument stays invalid; one black swan from Australia refutes it, and that argument is valid.](#black-swan)
+![Interactive widget: Wason's 2-4-6 task. A hidden rule for triples of numbers that 2, 4, 6 follows; you test triples, name the rule, and see how many of your tests could have proven your idea wrong.](#two-four-six)
 
 The observations were real, but the conclusion was not necessarily true. No number of white swans can prove that all swans are white, but a single black swan is enough to prove that they are not. Hume saw the problem in the eighteenth century, and Popper built his philosophy of science around this asymmetry: science does not prove theories, it keeps the ones that have not been refuted yet.
 

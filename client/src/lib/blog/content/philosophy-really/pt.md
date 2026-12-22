@@ -12,7 +12,7 @@ Era o primeiro mês no emprego novo. O salário, na época, era insano para quem
 
 Amei cada segundo do meu trabalho até o segundo dia, quando me pediram para construir uma máquina de estados bem simples para lidar com o ciclo de vida de requisições em um app React. Adicionar um estado de carregamento (*loading*), um estado de "há dados" e tratar o erro. Entrei em pânico. Eu não sabia o que fazer. O código deles ainda era escrito com classes até hoje? Eles são macacos? Perguntei a mim mesmo, tentando projetar o macaco do espelho em outra pessoa. Qualquer pessoa. Três semanas foi o tempo que levei para escrever meu primeiro PR.
 
-![Controle interativo: três interruptores soltos deixam uma tela mostrar carregando, dados e erro ao mesmo tempo; uma máquina de estados permite um estado por vez, que só muda seguindo suas setas.](#state-machine)
+![Widget interativo: duas telas de fotos recebem os mesmos toques e as mesmas respostas de uma rede falsa; as respostas chegam fora de ordem e o Wi-Fi cai. A feita com três booleanos mostra o álbum errado e um erro por cima das fotos; a máquina de estados ignora a resposta velha e continua coerente.](#request-race)
 
 No início da quarta semana, o CEO da empresa me chamou para dar meu feedback. Eu não sabia o que esperar. Até aquele momento, ele havia demonstrado certa distância e alguma impaciência, mas nunca crueldade, então achei que ficaria tudo bem. A primeira coisa que ele me disse, em um tom calmo e quase sereno, foi:
 
@@ -44,13 +44,13 @@ Então dá para ver a tendência aqui. Mas, para ir direto ao ponto, temos que v
 
 O projeto de Frege era construir uma ferramenta lógica capaz de avaliar qualquer frase, assim como a aritmética avalia os números. Ele queria testar se um argumento era válido puramente pelas regras de sua estrutura (sintaxe), independentemente do que as palavras realmente representavam no mundo (semântica). Frege nunca chegou totalmente lá, mas, ao propor essa separação entre sintaxe e semântica, ele forneceu a base exata para os computadores modernos.
 
-![Controle interativo: três frases "se, então" sobre chuva, interruptor e chave perdem o sentido e se fundem em uma só forma, "se A então B".](#if-then)
+![Widget interativo: escolha uma forma de argumento, como modus ponens ou afirmar o consequente, troque as palavras por qualquer coisa, até nonsense, e o veredito da tabela-verdade não muda; as formas inválidas mostram a linha que as quebra.](#validity)
 
 Algumas décadas antes, um matemático chamado Boole (século XIX) havia desenvolvido seus estudos, que eram semelhantes aos de Frege, exceto pelo fato de que Boole tentava expressar frases como álgebra.
 
 E quando Claude Shannon, em sua dissertação de mestrado, mapeou o comportamento dos circuitos elétricos, ele percebeu que interruptores ligando e desligando faziam exatamente a mesma coisa que as regras de verdadeiro e falso que filósofos e matemáticos haviam descoberto para validar a linguagem com pura lógica, fruto do trabalho de Frege, Boole e também de Whitehead (séculos XIX–XX) e Russell (séculos XIX–XX).[^2]
 
-![Controle interativo: dois interruptores ligados em fila, lado a lado ou com um invertido se comportam como "e", "ou" e "se, então"; uma lâmpada acende enquanto a frase é verdadeira.](#logic-circuit)
+![Widget interativo: ligue dois interruptores em fila ou lado a lado, inverta qualquer um e faça a lâmpada acender exatamente quando uma frase é verdadeira: e, ou, se então, não ambos, nem; a tabela-verdade se preenche conforme você vira os interruptores.](#shannon)
 
 Então, sim, a Ciência da Computação também é filha da Filosofia. Sempre tive dificuldade em explicar essa conexão para as pessoas, já que você não quer citar Claude Shannon e Wittgenstein (séculos XIX–XX) no seu dia a dia. Na minha jornada pessoal pela Filosofia, me apaixonei primeiro pela Lógica. A ideia de adicionar estruturas verificáveis à linguagem me parecia selvagem e revolucionária. Já imaginou poder resolver uma discussão sobre religião ou sobre Freud com certeza matemática? Movido por essa promessa, mergulhei na Filosofia da Matemática e, se eu tivesse que resumi-la em uma pergunta, seria: Como podemos extrair informações significativas e importantes trabalhando puramente com estruturas algébricas? No fim, concluí meu bacharelado com um trabalho sobre Abstrações, uma palavra que filósofos e engenheiros compartilham com um significado muito semelhante, embora meu trabalho estivesse mais relacionado à Epistemologia do que à Lógica. O trabalho tinha a intenção de ser uma preparação para ingressar em um mestrado em Filosofia da Matemática, que era o plano original.
 
@@ -60,7 +60,7 @@ A resposta que costumo dar é muito mais simples. Descobri ao longo dos anos que
 
 O que é um mito conhecido, mas de forte simbologia: Matemática e Filosofia unidas desde o berço no pensamento ocidental. Costumo acrescentar que a maneira matemática de pensar é algo que os filósofos sempre valorizaram, porque traz certeza. Podemos refletir sobre a "liberdade" o quanto quisermos, e a própria palavra "liberdade" terá nuances muito diferentes se você estiver em um dia quente e ensolarado em Belo Horizonte, em um café frio em Nova York ou em uma área remota no norte da Ucrânia neste exato momento. Mas, em todos esses lugares, as verdades matemáticas se mantêm.
 
-![Comparação intitulada "Método: a busca pela certeza": a geometria vai de definições a teoremas e provas; a filosofia vai de premissas a argumentos e validade.](#certainty-method)
+![Widget interativo: os Elementos de Euclides, I.1, passo a passo, construindo um triângulo equilátero sobre um segmento com dois círculos. Cada passo cita o postulado ou a definição que o autoriza, um passo esconde a famosa lacuna de Euclides, e adulterar um passo deixa vermelho tudo o que depende dele.](#euclid)
 
 Para trazer esse tipo de determinismo para a linguagem, os filósofos abriram o portal que colocou a Ciência da Computação no jogo. E ao observar, ler e sentir a busca deles por esse tipo de rigor na linguagem natural, eu, movido pelo mesmo impulso que moveu todas essas pessoas, ouvi o chamado da Engenharia de Software. Quando comecei, programar era tão simples quanto os exercícios das aulas de lógica formal. Era o que eu amava naquilo. A pura estrutura da sintaxe, não maculada pelas impurezas do mundo real, é realmente algo de se admirar, e as pessoas fazem verdadeira arte com isso.
 
