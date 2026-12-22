@@ -2,15 +2,15 @@ import { MotionConfig } from "framer-motion";
 import { AiBugLadder } from "./AiBugLadder";
 import { CertaintyMethod } from "./CertaintyMethod";
 import { ContextWindowWidget } from "./ContextWindowWidget";
-import { IfThenSlider } from "./IfThenSlider";
-import { LogicCircuitWidget } from "./LogicCircuitWidget";
+import { ShannonBench } from "./ShannonBench";
 import { StateMachineWidget } from "./StateMachineWidget";
 import { TwoFourSixWidget } from "./TwoFourSixWidget";
+import { ValidityWidget } from "./ValidityWidget";
 
 const widgets: Record<string, (props: { label?: string }) => React.ReactNode> = {
-  "#if-then": IfThenSlider,
+  "#validity": ValidityWidget,
   "#state-machine": StateMachineWidget,
-  "#logic-circuit": LogicCircuitWidget,
+  "#shannon": ShannonBench,
   "#certainty-method": CertaintyMethod,
   "#context-window": ContextWindowWidget,
   "#ai-bug-ladder": AiBugLadder,

@@ -48,13 +48,13 @@ So you see the trend here. But to get to the point, we have to time-travel to th
 
 Frege's project was to build a logical tool that could evaluate any sentence just like arithmetic evaluates numbers. He wanted to test whether an argument was valid purely through the rules of its structure (syntax), regardless of what the words actually referred to in the world (semantics). Frege never fully got there, but by proposing this separation between syntax and semantics, he provided the exact framework for modern computers.
 
-![Interactive slider: three if-then sentences about rain, a switch and a key lose their meaning and merge into one form, "if A then B".](#if-then)
+![Interactive widget: pick an argument form such as modus ponens or affirming the consequent, swap its words for anything, even nonsense, and the truth table's verdict never changes; invalid forms show the row that breaks them.](#validity)
 
 A few decades earlier, a mathematician named Boole (19th century) had developed his studies, which were similar to Frege's, except that Boole was trying to express sentences as algebra.
 
 And when Claude Shannon, in his master's thesis, mapped the behavior of electric circuits, he realized that switches turning on and off were doing the exact same thing as the true-and-false rules philosophers and mathematicians had discovered to validate language with pure logic, born of the work of Frege, Boole, and also Whitehead (19th–20th centuries) and Russell (19th–20th centuries).[^2]
 
-![Interactive widget: two switches wired in a row, side by side, or with one reversed behave like "and", "or" and "if then"; a lamp lights while the sentence is true.](#logic-circuit)
+![Interactive widget: wire two switches in a row or side by side, reverse either one, and make a lamp light exactly when a sentence is true: and, or, if then, not both, neither; the truth table fills in as you flip them.](#shannon)
 
 So, yes, Computer Science is also a child of Philosophy. I always had a hard time explaining this connection to people, though, as you do not want to bring up Claude Shannon and Wittgenstein (19th–20th centuries) in your day-to-day. In my personal journey through Philosophy I felt in love first for the Logic. The idea of adding verifiable structures to language seemed wild and revolutionary to me. Imagine being able to resolve a discussion about religion or about Freud with mathematical certainty? Moved by this promise, I delve into Philosophy of Mathematics, and if I had to put them into one question, would be: How can we extract meaningful and important information out of working purely with algebraic structures? Eventually, I ended my BA with a work on Abstractions, a word that philosophers and Engineers share with very similar meaning, but my work was more related to Epistemology than Logic. The work was intended to be a preparation to get into a Philosophy of Mathematics Masters Degree, which was the original plan.
 

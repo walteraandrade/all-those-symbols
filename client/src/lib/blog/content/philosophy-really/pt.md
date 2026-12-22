@@ -44,13 +44,13 @@ Então dá para ver a tendência aqui. Mas, para ir direto ao ponto, temos que v
 
 O projeto de Frege era construir uma ferramenta lógica capaz de avaliar qualquer frase, assim como a aritmética avalia os números. Ele queria testar se um argumento era válido puramente pelas regras de sua estrutura (sintaxe), independentemente do que as palavras realmente representavam no mundo (semântica). Frege nunca chegou totalmente lá, mas, ao propor essa separação entre sintaxe e semântica, ele forneceu a base exata para os computadores modernos.
 
-![Controle interativo: três frases "se, então" sobre chuva, interruptor e chave perdem o sentido e se fundem em uma só forma, "se A então B".](#if-then)
+![Widget interativo: escolha uma forma de argumento, como modus ponens ou afirmar o consequente, troque as palavras por qualquer coisa, até nonsense, e o veredito da tabela-verdade não muda; as formas inválidas mostram a linha que as quebra.](#validity)
 
 Algumas décadas antes, um matemático chamado Boole (século XIX) havia desenvolvido seus estudos, que eram semelhantes aos de Frege, exceto pelo fato de que Boole tentava expressar frases como álgebra.
 
 E quando Claude Shannon, em sua dissertação de mestrado, mapeou o comportamento dos circuitos elétricos, ele percebeu que interruptores ligando e desligando faziam exatamente a mesma coisa que as regras de verdadeiro e falso que filósofos e matemáticos haviam descoberto para validar a linguagem com pura lógica, fruto do trabalho de Frege, Boole e também de Whitehead (séculos XIX–XX) e Russell (séculos XIX–XX).[^2]
 
-![Controle interativo: dois interruptores ligados em fila, lado a lado ou com um invertido se comportam como "e", "ou" e "se, então"; uma lâmpada acende enquanto a frase é verdadeira.](#logic-circuit)
+![Widget interativo: ligue dois interruptores em fila ou lado a lado, inverta qualquer um e faça a lâmpada acender exatamente quando uma frase é verdadeira: e, ou, se então, não ambos, nem; a tabela-verdade se preenche conforme você vira os interruptores.](#shannon)
 
 Então, sim, a Ciência da Computação também é filha da Filosofia. Sempre tive dificuldade em explicar essa conexão para as pessoas, já que você não quer citar Claude Shannon e Wittgenstein (séculos XIX–XX) no seu dia a dia. Na minha jornada pessoal pela Filosofia, me apaixonei primeiro pela Lógica. A ideia de adicionar estruturas verificáveis à linguagem me parecia selvagem e revolucionária. Já imaginou poder resolver uma discussão sobre religião ou sobre Freud com certeza matemática? Movido por essa promessa, mergulhei na Filosofia da Matemática e, se eu tivesse que resumi-la em uma pergunta, seria: Como podemos extrair informações significativas e importantes trabalhando puramente com estruturas algébricas? No fim, concluí meu bacharelado com um trabalho sobre Abstrações, uma palavra que filósofos e engenheiros compartilham com um significado muito semelhante, embora meu trabalho estivesse mais relacionado à Epistemologia do que à Lógica. O trabalho tinha a intenção de ser uma preparação para ingressar em um mestrado em Filosofia da Matemática, que era o plano original.
 
