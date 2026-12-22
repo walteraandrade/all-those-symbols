@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "wouter";
 import { isOwn, projects } from "@/lib/data";
 import { blogPosts } from "@/lib/blog/metadata";
@@ -5,8 +6,9 @@ import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { localizePost } from "@/lib/blog/metadata";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { slugify } from "@/lib/utils";
-import { Construction, Sprite, StairsScene, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
+import { Construction, Sprite, StairWalker, WheelScene, WaterfallScene, MARK, CUBE, POLY_PAL } from "@/components/escher/sprites";
 import { KindLegend } from "@/components/escher/KindLegend";
+import { TumblingBlocks } from "@/components/escher/TumblingBlocks";
 
 const FEATURED_TITLES = [
   "SmartHow Workspace Agent",
@@ -29,10 +31,12 @@ export default function Home() {
     .filter((p): p is (typeof projects)[number] => Boolean(p));
   const { lang } = useLanguage();
   const readings = blogPosts.slice(0, 4).map((p) => localizePost(p, lang));
+  const stairs = useRef<HTMLDivElement>(null);
 
   return (
     <div>
       <section className="esc-hero">
+        <TumblingBlocks />
         <div className="art"><WaterfallScene /></div>
         <div className="copy">
         <h1>
@@ -99,7 +103,7 @@ export default function Home() {
       <section className="esc-section" aria-labelledby="home-read-h">
         <h2 id="home-read-h" className="esc-h2">Ascending readings</h2>
         <p className="esc-sub">Essays on film, logic and the work in between.</p>
-        <div className="esc-readings">
+        <div className="esc-readings" ref={stairs}>
         <ul className="esc-steps">
           {readings.map((post, i) => (
             <li key={post.slug}>
@@ -114,7 +118,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <div className="art"><StairsScene /></div>
+        <StairWalker list={stairs} />
         </div>
         <p className="esc-more">
           <Link className="esc-link" href="/blog">All writings</Link>

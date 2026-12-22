@@ -96,6 +96,66 @@ function GemNav() {
   );
 }
 
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+const CELL = 6;
+const FRAMES = 10;
+
+// A new page arrives through an ordered dither: the old ink breaks up in a
+// Bayer pattern, a verdigris edge running ahead of it.
+function PageDissolve() {
+  const [location] = useLocation();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const w = Math.ceil(window.innerWidth / CELL);
+    const h = Math.ceil(window.innerHeight / CELL);
+    canvas.width = w;
+    canvas.height = h;
+    const styles = getComputedStyle(canvas);
+    const ink = styles.getPropertyValue("--ink").trim();
+    const edge = styles.getPropertyValue("--accent").trim();
+    let f = 0;
+    const draw = () => {
+      const t = 1 - f / FRAMES;
+      ctx.clearRect(0, 0, w, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const b = BAYER[(y & 3) * 4 + (x & 3)];
+          const lean = (x / w + (h - y) / h) * 0.06;
+          if (b + lean < t) ctx.fillStyle = ink;
+          else if (b + lean < t + 0.05) ctx.fillStyle = edge;
+          else continue;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    };
+    canvas.style.display = "block";
+    draw();
+    const timer = window.setInterval(() => {
+      f += 1;
+      draw();
+      if (f > FRAMES) {
+        window.clearInterval(timer);
+        canvas.style.display = "none";
+      }
+    }, 1000 / 30);
+    return () => {
+      window.clearInterval(timer);
+      canvas.style.display = "none";
+    };
+  }, [location]);
+
+  return <canvas ref={ref} className="esc-dissolve" aria-hidden="true" />;
+}
+
 function useRouteReset(main: React.RefObject<HTMLElement | null>) {
   const [location] = useLocation();
   const first = useRef(true);
@@ -126,6 +186,7 @@ export function Layout({ children }: LayoutProps) {
 
       <TopNav />
       <GemNav />
+      <PageDissolve />
 
       <main id="main-content" ref={main} tabIndex={-1}>{children}</main>
       <BackToTop />

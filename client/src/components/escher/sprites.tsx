@@ -3,7 +3,7 @@
 // sprites show at fractional zoom. Shapes come from ./geometry.
 import { useEffect, useRef, useState } from "react";
 import { makeNecker, makePenrose, makeWheel, standUp, type PixelMap } from "./geometry";
-import { constructionFrames, STAIRS_FRAMES } from "./constructions";
+import { constructionFrames, WALKER_MAP } from "./constructions";
 
 type Palette = Record<string, string>;
 
@@ -416,17 +416,96 @@ export function Construction({ title, fallback, scale = 3 }: { title: string; fa
   return <canvas ref={ref} width={cols} height={rows} role="presentation" style={canvasStyle(cols, scale)} />;
 }
 
-// The staircase by the readings, with a walker that climbs it and never
-// comes down.
-export function StairsScene({ scale = 3 }: { scale?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const frame = useFrames(ref, 7);
-  const map = STAIRS_FRAMES[frame % STAIRS_FRAMES.length];
-  const { cols, rows } = size(map);
+// The figure on the essays' staircase. Each essay link is a step; the
+// figure stands at the end of one tread. Left alone it climbs a step at a
+// time and, from the top, is back at the foot without ever coming down.
+// Point at an essay and it hops there, one step at a time.
+const HOP = 6;
+export function StairWalker({ list }: { list: React.RefObject<HTMLElement | null> }) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (ref.current) paint(ref.current, map, POLY_PAL);
-  }, [map]);
+    const host = list.current;
+    const me = ref.current;
+    if (!host || !me) return;
+    const links = [...host.querySelectorAll<HTMLElement>(".esc-steplink")];
+    if (!links.length) return;
+    const bottom = links.length - 1;
+    const spot = (k: number): [number, number] => {
+      const a = links[k];
+      return [a.offsetLeft + a.offsetWidth + 12, a.offsetTop + a.offsetHeight - me.offsetHeight];
+    };
+    const put = ([x, y]: [number, number]) => {
+      me.style.transform = `translate(${Math.round(x / 3) * 3}px, ${Math.round(y / 3) * 3}px)`;
+    };
+    let at = bottom;
+    let goal: number | null = null;
+    let busy = false;
+    put(spot(at));
+    me.style.opacity = "1";
+    if (still()) return;
 
-  return <canvas ref={ref} width={cols} height={rows} role="presentation" style={canvasStyle(cols, scale)} />;
+    const hop = (to: number, done: () => void) => {
+      const [x0, y0] = spot(at);
+      const [x1, y1] = spot(to);
+      let f = 0;
+      busy = true;
+      const timer = window.setInterval(() => {
+        f += 1;
+        const t = f / HOP;
+        put([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - 30 * 4 * t * (1 - t)]);
+        if (f < HOP) return;
+        window.clearInterval(timer);
+        at = to;
+        busy = false;
+        done();
+      }, 1000 / 15);
+    };
+    const toward = () => {
+      if (goal === null || busy || goal === at) return;
+      hop(at + Math.sign(goal - at), toward);
+    };
+    let idle = 0;
+    const clock = window.setInterval(() => {
+      if (goal !== null || busy || document.hidden) return;
+      idle += 1;
+      if (idle < 3) return;
+      idle = 0;
+      if (at > 0) return hop(at - 1, () => {});
+      // from the top step the figure is simply at the foot again
+      me.style.opacity = "0";
+      window.setTimeout(() => {
+        at = bottom;
+        put(spot(at));
+        me.style.opacity = "1";
+      }, 400);
+    }, 600);
+    const aim = (e: Event) => {
+      const k = links.indexOf((e.target as Element).closest(".esc-steplink") as HTMLElement);
+      if (k < 0) return;
+      goal = k;
+      toward();
+    };
+    const release = () => (goal = null);
+    const onResize = () => !busy && put(spot(at));
+    host.addEventListener("pointerover", aim);
+    host.addEventListener("focusin", aim);
+    host.addEventListener("pointerleave", release);
+    host.addEventListener("focusout", release);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearInterval(clock);
+      host.removeEventListener("pointerover", aim);
+      host.removeEventListener("focusin", aim);
+      host.removeEventListener("pointerleave", release);
+      host.removeEventListener("focusout", release);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [list]);
+
+  return (
+    <div ref={ref} className="esc-walker" aria-hidden="true">
+      <Sprite map={WALKER_MAP} palette={POLY_PAL} scale={4} />
+    </div>
+  );
 }

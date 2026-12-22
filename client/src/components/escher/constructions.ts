@@ -104,12 +104,6 @@ const MODELS: Record<string, Voxel[]> = {
   ],
 };
 
-// a staircase that climbs to a lit landing, for the essays
-const STAIRS: Voxel[] = [0, 1, 2, 3].flatMap((i) => [
-  ...box(0, (3 - i) * 2, 0, 3, (3 - i) * 2 + 2, i * 2 + 1),
-  ...box(0, (3 - i) * 2, i * 2 + 1, 3, (3 - i) * 2 + 2, i * 2 + 2, i === 3 ? 1 : 0),
-]);
-
 // a question mark, extruded, for "Philosophy, really?"
 const QUESTION: Voxel[] = [
   ...box(1, 0, 9, 5, 2, 10),
@@ -120,7 +114,6 @@ const QUESTION: Voxel[] = [
   ...box(3, 0, 0, 4, 2, 1, 1),
 ];
 
-export const STAIRS_MAP = makeVoxels(STAIRS, 4);
 export const QUESTION_MAP = makeVoxels(QUESTION, 3);
 
 export const CONSTRUCTIONS: Record<string, PixelMap> = Object.fromEntries(
@@ -151,18 +144,5 @@ export const constructionFrames = (title: string) => {
   return builds.get(title);
 };
 
-// A walker that climbs the stairs forever: rests on each step, hops to the
-// next, and from the lit landing is back at the foot without ever going down.
-const hop: [number, number][] = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0.5], [-1, 1.5], [-2, 2]];
-const WALKER_PATH: [number, number][] = [0, 1, 2].flatMap((i) => hop.map(([dy, dz]): [number, number] => [(3 - i) * 2 + dy, i * 2 + 2 + dz]));
-const walker = (y: number, z: number): Voxel[] => [[1, y, z, 1], [1, y, z + 1, 1]];
-const STAIRS_FRAME = [...STAIRS, ...walker(0, 8)];
-// the walker is drawn over the stairs: nothing it passes stands in front of it
-const over = (base: PixelMap, top: PixelMap) => base.map((row, y) => [...row].map((ch, x) => (top[y][x] !== "." ? top[y][x] : ch)).join(""));
-const STAIRS_BASE = makeVoxels(STAIRS, 4, STAIRS_FRAME);
-const withWalker = ([y, z]: [number, number]) => over(STAIRS_BASE, makeVoxels(walker(y, z), 4, STAIRS_FRAME));
-export const STAIRS_FRAMES: PixelMap[] = [
-  ...WALKER_PATH.map(withWalker),
-  ...Array.from({ length: 5 }, () => withWalker([0, 8])),
-  STAIRS_BASE,
-];
+// the figure that climbs the essays' staircase
+export const WALKER_MAP = makeVoxels([[0, 0, 0, 1], [0, 0, 1, 1]], 4);

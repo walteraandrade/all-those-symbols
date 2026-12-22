@@ -59,8 +59,12 @@ follow the theme.
   wheel over a stone trough, with spray, wet boards and drips), `NeckerScene`
   (the lit face slides through the cube to the other reading; with `flip`,
   also by click), `Construction` (each project model raised block by block
-  when it scrolls in or is pointed at) and `StairsScene` (a walker that
-  climbs the stairs and never comes down). Large art casts a `--shadow`
+  when it scrolls in or is pointed at) and `StairWalker` (the figure on the
+  essays' staircase: the essay links are the steps, it climbs on its own and
+  hops to the one pointed at).
+- `TumblingBlocks.tsx`: the hero's plane of cubes. The pointer leaves a
+  verdigris wake, a click sends a ring across it; fades out on a Bayer dither.
+- Page changes dissolve through an ordered dither (`PageDissolve` in Layout). Large art casts a `--shadow`
   shadow whose rim is dithered. Motion steps frame by frame, never tweens,
   and holds still under reduced motion.
 - Blog covers: `script/build-blog-images.ts` redraws each source photo on a
